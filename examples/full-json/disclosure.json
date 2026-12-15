@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ds-001",
+    "conversation_id": "conv-001",
+    "patient_ref": "pt-7f3a",
+    "time_precision": "exact",
+    "sequence": 0,
+    "shown_at": "2031-03-12T14:00:00Z",
+    "channel": "in_app",
+    "shown_text": "You are messaging an automated assistant. A clinician reviews every prescription before it is issued."
+  },
+  {
+    "id": "ds-002",
+    "conversation_id": "conv-002",
+    "patient_ref": "pt-19c2",
+    "time_precision": "exact",
+    "sequence": 0,
+    "shown_at": "2031-03-14T09:10:00Z",
+    "channel": "sms",
+    "shown_text": "You are messaging an automated assistant. A clinician reviews every prescription before it is issued."
+  },
+  {
+    "id": "ds-003",
+    "conversation_id": "conv-001",
+    "patient_ref": "pt-7f3a",
+    "time_precision": "exact",
+    "sequence": 6,
+    "shown_at": "2031-03-12T15:00:00Z",
+    "channel": "sms",
+    "shown_text": "You are messaging an automated assistant. Reply STOP to end these messages."
+  }
+]

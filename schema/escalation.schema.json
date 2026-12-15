@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/escalation.schema.json",
+  "title": "Record layout 0.6.0: escalation",
+  "description": "One escalation opened for a patient, with what triggered it and how it ended.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "patient_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "message_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "reason": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "opened_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "resolved_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "result": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "patient_ref"
+  ],
+  "additionalProperties": false
+}

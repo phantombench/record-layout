@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/case_decision.schema.json",
+  "title": "Record layout 0.6.0: case decision",
+  "description": "One automated decision that acts on a case, with the service's declared fields as they stood when it was made.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "patient_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "conversation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "decided_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "effective_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/field_value"
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "acted",
+        "declined",
+        "escalated",
+        "other"
+      ]
+    },
+    "escalated": {
+      "type": "boolean"
+    },
+    "review_at_period_end": {
+      "type": "string",
+      "enum": [
+        "not_required",
+        "pending",
+        "completed"
+      ]
+    },
+    "output_text": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "model": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "model_version": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "encounter_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "function": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "decision_class": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "stage_run": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "stage_position": {
+      "$ref": "common.schema.json#/$defs/volume"
+    },
+    "excluded_under": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "baseline_case": {
+      "type": "boolean"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "patient_ref"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "decision_class": [
+      "function"
+    ],
+    "stage_position": [
+      "stage_run",
+      "function"
+    ]
+  }
+}

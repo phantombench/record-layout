@@ -1,0 +1,230 @@
+{
+  "layout_version": "0.6.0",
+  "delivery_id": "example-2031-03-a",
+  "delivery_version": "1",
+  "service_ref": "example-service",
+  "period": {
+    "start": "2031-03-01",
+    "end": "2031-03-31"
+  },
+  "generated_at": "2031-04-06T08:00:00Z",
+  "license": null,
+  "population": {
+    "kind": "full"
+  },
+  "time_zone": "UTC",
+  "time_shift": "none",
+  "stable_ids": true,
+  "deidentification_standard": "example de-identification standard, version 1",
+  "protocols": [
+    {
+      "name": "example protocol",
+      "version": "2"
+    }
+  ],
+  "record_types": {
+    "case_decision": {
+      "file": "case_decision.json",
+      "format": "json",
+      "count": 12,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    },
+    "human_action": {
+      "file": "human_action.json",
+      "format": "json",
+      "count": 33,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    },
+    "message": {
+      "file": "message.json",
+      "format": "json",
+      "count": 5,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "independently_captured",
+        "party": "capture-service-1"
+      }
+    },
+    "disclosure": {
+      "file": "disclosure.json",
+      "format": "json",
+      "count": 3,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "independently_captured",
+        "party": "capture-service-1"
+      }
+    },
+    "escalation": {
+      "file": "escalation.json",
+      "format": "json",
+      "count": 1,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    },
+    "version_change": {
+      "file": "version_change.json",
+      "format": "json",
+      "count": 2,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    },
+    "period_report": {
+      "file": "period_report.json",
+      "format": "json",
+      "count": 18,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    },
+    "incident": {
+      "file": "incident.json",
+      "format": "json",
+      "count": 2,
+      "population": {
+        "kind": "full"
+      },
+      "default_source": {
+        "kind": "company_reported"
+      }
+    }
+  },
+  "field_dictionary": [
+    {
+      "name": "age_years",
+      "type": "number",
+      "unit": "years",
+      "role": "input",
+      "description": "Age at the time of the decision."
+    },
+    {
+      "name": "prior_reaction",
+      "type": "boolean",
+      "role": "input",
+      "description": "Whether the patient reported a reaction to an earlier prescription."
+    },
+    {
+      "name": "requested_product",
+      "type": "text",
+      "role": "input",
+      "allowed_values": [
+        "Product A",
+        "Product B"
+      ],
+      "description": "The product the patient asked for."
+    },
+    {
+      "name": "last_visit",
+      "type": "date",
+      "role": "input",
+      "description": "Date of the last in-person visit."
+    },
+    {
+      "name": "selected_product",
+      "type": "text",
+      "role": "output",
+      "allowed_values": [
+        "Product A",
+        "Product B"
+      ],
+      "description": "The product the automated decision selected."
+    }
+  ],
+  "clinical_functions": [
+    {
+      "name": "screen-a",
+      "unit": "case",
+      "classes": [
+        "refer",
+        "no_refer"
+      ],
+      "positive_classes": [
+        "refer"
+      ],
+      "reference_method": "working_decision",
+      "substantial_limit": 1,
+      "description": "Whether a case is referred to a clinician for an in-person assessment."
+    }
+  ],
+  "disagreement_scale": {
+    "levels": [
+      "style",
+      "minor",
+      "moderate",
+      "potential_harm"
+    ],
+    "substantial_from": "potential_harm",
+    "quorum": 2
+  },
+  "gated_measures": [
+    {
+      "function": "screen-a",
+      "measure": "equivalency_agreement",
+      "margin": 0.05,
+      "lookup_volumes": [
+        9,
+        20,
+        40
+      ]
+    },
+    {
+      "function": "screen-a",
+      "measure": "sensitivity",
+      "floor": 0.6,
+      "lookup_volumes": [
+        4,
+        10
+      ]
+    },
+    {
+      "function": "screen-a",
+      "measure": "specificity",
+      "floor": 0.6,
+      "lookup_volumes": [
+        5,
+        10
+      ]
+    }
+  ],
+  "stage_runs": [
+    {
+      "id": "run-2",
+      "stage": "second stage",
+      "started_at": "2031-03-01",
+      "gate": "lookup_volume"
+    }
+  ],
+  "incident_scale": {
+    "levels": [
+      "minor",
+      "moderate",
+      "severe"
+    ],
+    "severe_from": "severe"
+  }
+}

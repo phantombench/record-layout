@@ -1,0 +1,2 @@
+id,patient_ref,time_precision,sequence,case_id,message_id,reason,opened_at,resolved_at,result
+es-001,pt-19c2,exact,3,cd-002,msg-003,Patient reported a reaction to an earlier prescription.,2031-03-14T09:12:41Z,2031-03-14T10:55:00Z,Reviewed by a clinician; no prescription issued; follow-up call booked.

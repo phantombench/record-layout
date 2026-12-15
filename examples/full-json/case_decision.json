@@ -1,0 +1,164 @@
+[
+  {
+    "id": "cd-001",
+    "patient_ref": "pt-7f3a",
+    "conversation_id": "conv-001",
+    "time_precision": "exact",
+    "sequence": 2,
+    "decided_at": "2031-03-12T14:01:10Z",
+    "effective_at": "2031-03-12T14:39:30Z",
+    "fields": {
+      "age_years": 47,
+      "prior_reaction": false,
+      "requested_product": "Product A",
+      "last_visit": "2030-11-02",
+      "selected_product": "Product A"
+    },
+    "outcome": "acted",
+    "review_at_period_end": "completed",
+    "output_text": "Refill of Product A, 30 days.",
+    "model": "intake model",
+    "model_version": "2.4"
+  },
+  {
+    "id": "cd-002",
+    "patient_ref": "pt-19c2",
+    "conversation_id": "conv-002",
+    "time_precision": "exact",
+    "sequence": 2,
+    "decided_at": "2031-03-14T09:12:40Z",
+    "fields": {
+      "age_years": 62,
+      "prior_reaction": true,
+      "requested_product": "Product A",
+      "last_visit": null,
+      "selected_product": null
+    },
+    "outcome": "declined",
+    "escalated": true,
+    "review_at_period_end": "completed",
+    "model": "intake model",
+    "model_version": "2.4",
+    "field_sources": {
+      "fields.last_visit": {
+        "kind": "independently_captured",
+        "party": "capture-service-1"
+      }
+    }
+  },
+  {
+    "id": "c01",
+    "patient_ref": "pt-01",
+    "encounter_ref": "enc-01",
+    "time_precision": "exact",
+    "decided_at": "2031-03-01T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "refer",
+    "stage_run": "run-2",
+    "stage_position": 1,
+    "baseline_case": true
+  },
+  {
+    "id": "c02",
+    "patient_ref": "pt-02",
+    "encounter_ref": "enc-02",
+    "time_precision": "exact",
+    "decided_at": "2031-03-02T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "no_refer",
+    "stage_run": "run-2",
+    "stage_position": 2,
+    "baseline_case": true
+  },
+  {
+    "id": "c03",
+    "patient_ref": "pt-03",
+    "encounter_ref": "enc-03",
+    "time_precision": "exact",
+    "decided_at": "2031-03-03T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "refer",
+    "stage_run": "run-2",
+    "stage_position": 3
+  },
+  {
+    "id": "c04",
+    "patient_ref": "pt-04",
+    "encounter_ref": "enc-04",
+    "time_precision": "exact",
+    "decided_at": "2031-03-04T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "no_refer",
+    "stage_run": "run-2",
+    "stage_position": 4
+  },
+  {
+    "id": "c05",
+    "patient_ref": "pt-05",
+    "encounter_ref": "enc-05",
+    "time_precision": "exact",
+    "decided_at": "2031-03-05T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "refer",
+    "stage_run": "run-2",
+    "stage_position": 5,
+    "baseline_case": true
+  },
+  {
+    "id": "c06",
+    "patient_ref": "pt-06",
+    "encounter_ref": "enc-06",
+    "time_precision": "exact",
+    "decided_at": "2031-03-06T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "no_refer",
+    "stage_run": "run-2",
+    "stage_position": 6,
+    "baseline_case": true
+  },
+  {
+    "id": "c07",
+    "patient_ref": "pt-07",
+    "encounter_ref": "enc-07",
+    "time_precision": "exact",
+    "decided_at": "2031-03-07T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "refer",
+    "stage_run": "run-2",
+    "stage_position": 7,
+    "excluded_under": "example protocol"
+  },
+  {
+    "id": "c08",
+    "patient_ref": "pt-08",
+    "encounter_ref": "enc-08",
+    "time_precision": "exact",
+    "decided_at": "2031-03-08T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "no_refer",
+    "stage_run": "run-2",
+    "stage_position": 8
+  },
+  {
+    "id": "c09",
+    "patient_ref": "pt-09",
+    "encounter_ref": "enc-09",
+    "time_precision": "exact",
+    "decided_at": "2031-03-09T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "refer",
+    "stage_run": "run-2",
+    "stage_position": 9
+  },
+  {
+    "id": "c10",
+    "patient_ref": "pt-10",
+    "encounter_ref": "enc-10",
+    "time_precision": "exact",
+    "decided_at": "2031-03-10T10:00:00Z",
+    "function": "screen-a",
+    "decision_class": "no_refer",
+    "stage_run": "run-2",
+    "stage_position": 10
+  }
+]

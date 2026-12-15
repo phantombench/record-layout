@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/message.schema.json",
+  "title": "Record layout 0.6.0: message",
+  "description": "One message to or from a patient, in either direction.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "patient_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "conversation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "inbound",
+        "outbound"
+      ]
+    },
+    "sent_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "sms",
+        "in_app",
+        "web_chat",
+        "voice",
+        "email",
+        "other"
+      ]
+    },
+    "addressed_to": {
+      "type": "string",
+      "enum": [
+        "patient",
+        "clinician",
+        "other"
+      ]
+    },
+    "produced_by": {
+      "type": "string",
+      "enum": [
+        "ai",
+        "staff",
+        "patient",
+        "other"
+      ]
+    },
+    "text_as_produced": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "text_as_delivered": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "model": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "model_version": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "conversation_id",
+    "patient_ref",
+    "direction"
+  ],
+  "if": { "properties": { "direction": { "const": "inbound" } }, "required": [ "direction" ] },
+  "then": { "not": { "required": [ "text_as_produced" ] } },
+  "additionalProperties": false
+}

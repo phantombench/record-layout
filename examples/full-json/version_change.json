@@ -1,0 +1,26 @@
+[
+  {
+    "id": "vc-001",
+    "component": "model",
+    "component_name": "intake model",
+    "from_version": "2.3",
+    "to_version": "2.4",
+    "time_precision": "exact",
+    "effective_at": "2031-03-10T06:00:00Z",
+    "notified": true,
+    "notified_at": "2031-03-08T17:30:00Z",
+    "description": "Retrained on a larger set of past cases.",
+    "change_type": "clinical"
+  },
+  {
+    "id": "vc-002",
+    "component": "prompt",
+    "component_name": "patient reply prompt",
+    "from_version": "p-14",
+    "to_version": "p-15",
+    "time_precision": "exact",
+    "effective_at": "2031-03-20T06:00:00Z",
+    "notified": false,
+    "change_type": "technical"
+  }
+]

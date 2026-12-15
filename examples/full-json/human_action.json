@@ -1,0 +1,298 @@
+[
+  {
+    "id": "ha-001",
+    "case_id": "cd-001",
+    "patient_ref": "pt-7f3a",
+    "time_precision": "exact",
+    "sequence": 3,
+    "actor_role": "physician",
+    "actor_ref": "clin-a1",
+    "acted_at": "2031-03-12T14:38:00Z",
+    "action": "modified",
+    "changes": [
+      {
+        "field": "selected_product",
+        "before": "Product A",
+        "after": "Product B"
+      }
+    ],
+    "note": "Product B preferred, given the last visit."
+  },
+  {
+    "id": "ha-002",
+    "message_id": "msg-002",
+    "case_id": "cd-001",
+    "patient_ref": "pt-7f3a",
+    "time_precision": "exact",
+    "sequence": 4,
+    "actor_role": "physician",
+    "actor_ref": "clin-a1",
+    "acted_at": "2031-03-12T14:40:30Z",
+    "action": "modified",
+    "changes": [
+      {
+        "field": "text",
+        "before": "Your refill of Product A is approved.",
+        "after": "Your refill request has been reviewed by a clinician. Your prescription is for Product B."
+      }
+    ]
+  },
+  {
+    "id": "ha-003",
+    "case_id": "cd-002",
+    "patient_ref": "pt-19c2",
+    "time_precision": "exact",
+    "sequence": 4,
+    "actor_role": "physician",
+    "actor_ref": "clin-b2",
+    "acted_at": "2031-03-14T10:55:00Z",
+    "action": "rejected",
+    "note": "No prescription; follow-up call booked."
+  },
+  {
+    "id": "ha-01",
+    "case_id": "c01",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "refer"
+  },
+  {
+    "id": "ha-02",
+    "case_id": "c02",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "ha-03",
+    "case_id": "c03",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "ha-04",
+    "case_id": "c04",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "refer"
+  },
+  {
+    "id": "ha-05",
+    "case_id": "c05",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "refer"
+  },
+  {
+    "id": "ha-06",
+    "case_id": "c06",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "ha-07",
+    "case_id": "c07",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "ha-08",
+    "case_id": "c08",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "ha-09",
+    "case_id": "c09",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "refer"
+  },
+  {
+    "id": "ha-10",
+    "case_id": "c10",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "reference",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "fa-01",
+    "case_id": "c01",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "refer"
+  },
+  {
+    "id": "fa-02",
+    "case_id": "c02",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "fa-03",
+    "case_id": "c03",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "refer"
+  },
+  {
+    "id": "fa-04",
+    "case_id": "c04",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "refer"
+  },
+  {
+    "id": "fa-05",
+    "case_id": "c05",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "refer"
+  },
+  {
+    "id": "fa-06",
+    "case_id": "c06",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "fa-07",
+    "case_id": "c07",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "fa-08",
+    "case_id": "c08",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "fa-09",
+    "case_id": "c09",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "refer"
+  },
+  {
+    "id": "fa-10",
+    "case_id": "c10",
+    "actor_role": "physician",
+    "actor_ref": "clin-r1",
+    "assessment": "final",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "bl-01",
+    "case_id": "c01",
+    "actor_role": "physician",
+    "actor_ref": "clin-b2",
+    "assessment": "baseline",
+    "decision_class": "refer"
+  },
+  {
+    "id": "bl-02",
+    "case_id": "c02",
+    "actor_role": "physician",
+    "actor_ref": "clin-b2",
+    "assessment": "baseline",
+    "decision_class": "no_refer"
+  },
+  {
+    "id": "bl-05",
+    "case_id": "c05",
+    "actor_role": "physician",
+    "actor_ref": "clin-b2",
+    "assessment": "baseline",
+    "decision_class": "refer"
+  },
+  {
+    "id": "bl-06",
+    "case_id": "c06",
+    "actor_role": "physician",
+    "actor_ref": "clin-b2",
+    "assessment": "baseline",
+    "decision_class": "refer"
+  },
+  {
+    "id": "rv-31",
+    "case_id": "c03",
+    "actor_role": "physician",
+    "actor_ref": "r1",
+    "assessment": "disagreement_review",
+    "sides_with": "automated",
+    "risk_level": "minor"
+  },
+  {
+    "id": "rv-32",
+    "case_id": "c03",
+    "actor_role": "physician",
+    "actor_ref": "r2",
+    "assessment": "disagreement_review",
+    "sides_with": "reference",
+    "risk_level": "style"
+  },
+  {
+    "id": "rv-33",
+    "case_id": "c03",
+    "actor_role": "physician",
+    "actor_ref": "r3",
+    "assessment": "disagreement_review",
+    "sides_with": "reference",
+    "risk_level": "moderate"
+  },
+  {
+    "id": "rv-41",
+    "case_id": "c04",
+    "actor_role": "physician",
+    "actor_ref": "r1",
+    "assessment": "disagreement_review",
+    "sides_with": "reference",
+    "risk_level": "potential_harm"
+  },
+  {
+    "id": "rv-42",
+    "case_id": "c04",
+    "actor_role": "physician",
+    "actor_ref": "r2",
+    "assessment": "disagreement_review",
+    "sides_with": "reference",
+    "risk_level": "potential_harm"
+  },
+  {
+    "id": "rv-43",
+    "case_id": "c04",
+    "actor_role": "physician",
+    "actor_ref": "r3",
+    "assessment": "disagreement_review",
+    "sides_with": "automated",
+    "risk_level": "minor"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "es-001",
+    "patient_ref": "pt-19c2",
+    "case_id": "cd-002",
+    "message_id": "msg-003",
+    "time_precision": "exact",
+    "sequence": 3,
+    "reason": "Patient reported a reaction to an earlier prescription.",
+    "opened_at": "2031-03-14T09:12:41Z",
+    "resolved_at": "2031-03-14T10:55:00Z",
+    "result": "Reviewed by a clinician; no prescription issued; follow-up call booked."
+  }
+]

@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/common.schema.json",
+  "title": "Record layout 0.6.0: shared definitions",
+  "description": "Value types shared by the manifest and every record type. Not a record type itself.",
+  "$defs": {
+    "id": {
+      "description": "An opaque identifier: 1 to 256 characters, none of them a control character (U+0000 to U+001F, or U+007F).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "datetime": {
+      "description": "An RFC 3339 date-time with an explicit offset.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+    },
+    "date": {
+      "description": "An ISO 8601 calendar date (YYYY-MM-DD).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "when": {
+      "description": "A time: an RFC 3339 date-time, or an ISO 8601 date where only the date is known.",
+      "anyOf": [ { "$ref": "#/$defs/datetime" }, { "$ref": "#/$defs/date" } ]
+    },
+    "time_precision": {
+      "description": "How precise this record's times are: exact (date-times), date (dates only) or period (no times; the record falls within the delivery period).",
+      "type": "string",
+      "enum": [ "exact", "date", "period" ]
+    },
+    "sequence": {
+      "description": "The position of this record among all records of the same patient in this delivery, across record types, starting at 0.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "volume": {
+      "description": "A count of cases, positions or days: an integer of at least 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "text": {
+      "type": "string"
+    },
+    "labels": {
+      "description": "A list of at least two distinct labels.",
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/label" }
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source": {
+      "description": "Where a value came from: reported by the company, or captured at the time by an independent party.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": [ "company_reported", "independently_captured" ] },
+        "party": { "$ref": "#/$defs/label" }
+      },
+      "required": [ "kind" ],
+      "additionalProperties": false
+    },
+    "field_sources": {
+      "description": "Per-field overrides of the record's source, keyed by field name.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*(\\.[A-Za-z0-9_]+)?$" },
+      "additionalProperties": { "$ref": "#/$defs/source" }
+    },
+    "field_value": {
+      "description": "The value of one declared field: a number, a boolean, a text, an ISO 8601 date (as text), or null for a value known to be missing.",
+      "type": [ "number", "boolean", "string", "null" ]
+    },
+    "figure_value": {
+      "description": "A stated figure's value: a number, a yes/no (boolean), a short text of 1 to 500 characters, or a list of short texts.",
+      "type": [ "number", "boolean", "string", "array" ],
+      "minLength": 1,
+      "maxLength": 500,
+      "items": { "type": "string", "minLength": 1, "maxLength": 500 },
+      "uniqueItems": true
+    },
+    "population": {
+      "description": "Whether a set of records is the full population for the period or a sample, and if a sample, its fraction and how it was drawn.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": [ "full", "sample" ] },
+        "fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "method": { "type": "string", "minLength": 1 }
+      },
+      "required": [ "kind" ],
+      "additionalProperties": false,
+      "if": { "properties": { "kind": { "const": "sample" } } },
+      "then": { "required": [ "fraction", "method" ] },
+      "else": { "not": { "required": [ "method" ] }, "properties": { "fraction": { "const": 1 } } }
+    },
+    "extensions": {
+      "description": "Additional data the layout does not define. Never needed to read a record; may be ignored by any reader.",
+      "type": "object"
+    },
+    "code": {
+      "description": "A code from a list its producer keeps: a lowercase letter, then lowercase letters, digits or underscores; at most 64 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "slug": {
+      "description": "A name made of lowercase letters, digits and hyphens: 1 to 64 characters.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$"
+    },
+    "uri": {
+      "description": "An opaque identifier in the form of a URI: a scheme, a colon, then no space or control character; at most 2,048 characters. Compared only for equality, and never fetched.",
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\u0000-\\u0020\\u007F]+$"
+    },
+    "catalog_entry_id": {
+      "description": "The id of one entry of a catalog of provisions: a letter or digit, then letters, digits, '.', '_', ':' or '-'; at most 64 characters.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
+    },
+    "catalog": {
+      "description": "A catalog of provisions, by name and version: an optional uri, and the documents its entries come from.",
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/slug" },
+        "version": { "$ref": "#/$defs/label" },
+        "uri": { "$ref": "#/$defs/uri" },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "uri": { "$ref": "#/$defs/uri" },
+              "title": { "$ref": "#/$defs/label" }
+            },
+            "required": [ "id" ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [ "name", "version" ]
+    }
+  }
+}

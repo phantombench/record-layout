@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/version_change.schema.json",
+  "title": "Record layout 0.6.0: version change",
+  "description": "One change to a model, a prompt, a rule set or another component.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "component": {
+      "type": "string",
+      "enum": [
+        "model",
+        "prompt",
+        "rule_set",
+        "protocol",
+        "other"
+      ]
+    },
+    "component_name": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "from_version": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "to_version": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "effective_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "notified": {
+      "type": "boolean"
+    },
+    "notified_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "change_type": {
+      "type": "string",
+      "enum": [
+        "clinical",
+        "technical",
+        "both"
+      ]
+    },
+    "function": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "component"
+  ],
+  "additionalProperties": false
+}

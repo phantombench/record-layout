@@ -1,0 +1,25 @@
+[
+  {
+    "id": "inc-001",
+    "kind": "wrong_or_incomplete_recommendation",
+    "patient_ref": "pt-04",
+    "case_id": "c04",
+    "function": "screen-a",
+    "severity": "moderate",
+    "time_precision": "exact",
+    "occurred_at": "2031-03-04T10:00:00Z",
+    "identified_at": "2031-03-06T09:00:00Z",
+    "notified_at": "2031-03-07T12:00:00Z",
+    "investigation": "closed",
+    "investigation_outcome": "The case was recalled for an in-person assessment; no harm resulted.",
+    "description": "A case the reviewers rated potential harm was not referred."
+  },
+  {
+    "id": "inc-002",
+    "kind": "record_loss",
+    "time_precision": "date",
+    "identified_at": "2031-03-21",
+    "investigation": "open",
+    "description": "Delivery receipts for one afternoon were not written."
+  }
+]

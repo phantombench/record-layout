@@ -1,0 +1,30 @@
+{
+  "layout_version": "0.6.0",
+  "delivery_id": "example-2031-03-thin",
+  "service_ref": "example-service",
+  "period": { "start": "2031-03-01", "end": "2031-03-31" },
+  "generated_at": "2031-04-06T08:00:00Z",
+  "license": null,
+  "population": { "kind": "mixed", "note": "Case decisions are a sample; the period report is complete." },
+  "record_types": {
+    "case_decision": {
+      "file": "case_decision.csv",
+      "format": "csv",
+      "count": 4,
+      "population": { "kind": "sample", "fraction": 0.25, "method": "Every fourth case in the order cases were opened, starting with the fourth." },
+      "default_source": { "kind": "company_reported" }
+    },
+    "period_report": {
+      "file": "period_report.csv",
+      "format": "csv",
+      "count": 2,
+      "population": { "kind": "full" },
+      "default_source": { "kind": "company_reported" }
+    }
+  },
+  "field_dictionary": [
+    { "name": "age_years", "type": "number", "unit": "years", "role": "input" },
+    { "name": "prior_reaction", "type": "boolean", "role": "input" },
+    { "name": "selected_product", "type": "text", "role": "output" }
+  ]
+}

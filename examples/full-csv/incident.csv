@@ -1,0 +1,3 @@
+id,kind,patient_ref,case_id,function,severity,time_precision,occurred_at,identified_at,notified_at,investigation,investigation_outcome,description
+inc-001,wrong_or_incomplete_recommendation,pt-04,c04,screen-a,moderate,exact,2031-03-04T10:00:00Z,2031-03-06T09:00:00Z,2031-03-07T12:00:00Z,closed,The case was recalled for an in-person assessment; no harm resulted.,A case the reviewers rated potential harm was not referred.
+inc-002,record_loss,,,,,date,,2031-03-21,,open,,Delivery receipts for one afternoon were not written.

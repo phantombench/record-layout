@@ -1,0 +1,4 @@
+id,patient_ref,time_precision,sequence,conversation_id,shown_at,channel,shown_text
+ds-001,pt-7f3a,exact,0,conv-001,2031-03-12T14:00:00Z,in_app,You are messaging an automated assistant. A clinician reviews every prescription before it is issued.
+ds-002,pt-19c2,exact,0,conv-002,2031-03-14T09:10:00Z,sms,You are messaging an automated assistant. A clinician reviews every prescription before it is issued.
+ds-003,pt-7f3a,exact,6,conv-001,2031-03-12T15:00:00Z,sms,You are messaging an automated assistant. Reply STOP to end these messages.

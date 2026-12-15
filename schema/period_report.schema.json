@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/period_report.schema.json",
+  "title": "Record layout 0.6.0: period report figure",
+  "description": "One figure the company stated in its report for a period, with the company's own definition of it.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "report_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "figure": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "value": {
+      "$ref": "common.schema.json#/$defs/figure_value"
+    },
+    "value_text": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "unit": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "period_start": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "period_end": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "breakdown": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "by": {
+            "$ref": "common.schema.json#/$defs/label"
+          },
+          "group": {
+            "$ref": "common.schema.json#/$defs/label"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "by",
+          "group",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "definition": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "reported_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "measure": {
+      "type": "string",
+      "enum": [
+        "equivalency_agreement",
+        "sensitivity",
+        "specificity",
+        "positive_predictive_value",
+        "negative_predictive_value",
+        "alignment_rate",
+        "aligned_sensitivity",
+        "aligned_specificity",
+        "substantial_disagreements",
+        "influenced_cases",
+        "acceptance_rate",
+        "override_rate",
+        "stage_gate"
+      ]
+    },
+    "statistic": {
+      "type": "string",
+      "enum": [
+        "value",
+        "baseline",
+        "floor",
+        "gate_met"
+      ]
+    },
+    "function": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "stage_run": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "lookup_volume": {
+      "$ref": "common.schema.json#/$defs/volume"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "figure",
+    "value"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "measure": [
+      "function"
+    ],
+    "statistic": [
+      "measure"
+    ],
+    "lookup_volume": [
+      "stage_run"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unit"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "statistic"
+        ]
+      },
+      "then": {
+        "properties": {
+          "measure": {
+            "enum": [
+              "equivalency_agreement",
+              "sensitivity",
+              "specificity",
+              "positive_predictive_value",
+              "negative_predictive_value",
+              "alignment_rate",
+              "aligned_sensitivity",
+              "aligned_specificity"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "statistic": {
+            "const": "gate_met"
+          }
+        },
+        "required": [
+          "statistic"
+        ]
+      },
+      "then": {
+        "properties": {
+          "measure": {
+            "enum": [
+              "equivalency_agreement",
+              "sensitivity",
+              "specificity",
+              "alignment_rate",
+              "aligned_sensitivity",
+              "aligned_specificity"
+            ]
+          }
+        },
+        "required": [
+          "stage_run"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "measure": {
+            "const": "stage_gate"
+          }
+        },
+        "required": [
+          "measure"
+        ]
+      },
+      "then": {
+        "required": [
+          "stage_run"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "measure": {
+                "const": "stage_gate"
+              }
+            },
+            "required": [
+              "measure"
+            ]
+          },
+          {
+            "properties": {
+              "statistic": {
+                "const": "gate_met"
+              }
+            },
+            "required": [
+              "statistic"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "measure": {
+                "enum": [
+                  "equivalency_agreement",
+                  "sensitivity",
+                  "specificity",
+                  "positive_predictive_value",
+                  "negative_predictive_value",
+                  "alignment_rate",
+                  "aligned_sensitivity",
+                  "aligned_specificity",
+                  "acceptance_rate",
+                  "override_rate"
+                ]
+              }
+            },
+            "required": [
+              "measure"
+            ]
+          }
+        ],
+        "not": {
+          "properties": {
+            "statistic": {
+              "const": "gate_met"
+            }
+          },
+          "required": [
+            "statistic"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "enum": [
+              "ratio",
+              "percent"
+            ]
+          }
+        },
+        "required": [
+          "unit"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "measure": {
+            "enum": [
+              "substantial_disagreements",
+              "influenced_cases"
+            ]
+          }
+        },
+        "required": [
+          "measure"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  ]
+}

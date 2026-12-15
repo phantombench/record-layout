@@ -1,0 +1,34 @@
+id,patient_ref,time_precision,sequence,case_id,message_id,actor_role,actor_ref,acted_at,action,changes,note,assessment,decision_class,sides_with,risk_level
+ha-001,pt-7f3a,exact,3,cd-001,,physician,clin-a1,2031-03-12T14:38:00Z,modified,"[{""field"":""selected_product"",""before"":""Product A"",""after"":""Product B""}]","Product B preferred, given the last visit.",,,,
+ha-002,pt-7f3a,exact,4,cd-001,msg-002,physician,clin-a1,2031-03-12T14:40:30Z,modified,"[{""field"":""text"",""before"":""Your refill of Product A is approved."",""after"":""Your refill request has been reviewed by a clinician. Your prescription is for Product B.""}]",,,,,
+ha-003,pt-19c2,exact,4,cd-002,,physician,clin-b2,2031-03-14T10:55:00Z,rejected,,No prescription; follow-up call booked.,,,,
+ha-01,,,,c01,,physician,clin-r1,,,,,reference,refer,,
+ha-02,,,,c02,,physician,clin-r1,,,,,reference,no_refer,,
+ha-03,,,,c03,,physician,clin-r1,,,,,reference,no_refer,,
+ha-04,,,,c04,,physician,clin-r1,,,,,reference,refer,,
+ha-05,,,,c05,,physician,clin-r1,,,,,reference,refer,,
+ha-06,,,,c06,,physician,clin-r1,,,,,reference,no_refer,,
+ha-07,,,,c07,,physician,clin-r1,,,,,reference,no_refer,,
+ha-08,,,,c08,,physician,clin-r1,,,,,reference,no_refer,,
+ha-09,,,,c09,,physician,clin-r1,,,,,reference,refer,,
+ha-10,,,,c10,,physician,clin-r1,,,,,reference,no_refer,,
+fa-01,,,,c01,,physician,clin-r1,,,,,final,refer,,
+fa-02,,,,c02,,physician,clin-r1,,,,,final,no_refer,,
+fa-03,,,,c03,,physician,clin-r1,,,,,final,refer,,
+fa-04,,,,c04,,physician,clin-r1,,,,,final,refer,,
+fa-05,,,,c05,,physician,clin-r1,,,,,final,refer,,
+fa-06,,,,c06,,physician,clin-r1,,,,,final,no_refer,,
+fa-07,,,,c07,,physician,clin-r1,,,,,final,no_refer,,
+fa-08,,,,c08,,physician,clin-r1,,,,,final,no_refer,,
+fa-09,,,,c09,,physician,clin-r1,,,,,final,refer,,
+fa-10,,,,c10,,physician,clin-r1,,,,,final,no_refer,,
+bl-01,,,,c01,,physician,clin-b2,,,,,baseline,refer,,
+bl-02,,,,c02,,physician,clin-b2,,,,,baseline,no_refer,,
+bl-05,,,,c05,,physician,clin-b2,,,,,baseline,refer,,
+bl-06,,,,c06,,physician,clin-b2,,,,,baseline,refer,,
+rv-31,,,,c03,,physician,r1,,,,,disagreement_review,,automated,minor
+rv-32,,,,c03,,physician,r2,,,,,disagreement_review,,reference,style
+rv-33,,,,c03,,physician,r3,,,,,disagreement_review,,reference,moderate
+rv-41,,,,c04,,physician,r1,,,,,disagreement_review,,reference,potential_harm
+rv-42,,,,c04,,physician,r2,,,,,disagreement_review,,reference,potential_harm
+rv-43,,,,c04,,physician,r3,,,,,disagreement_review,,automated,minor

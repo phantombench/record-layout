@@ -1,0 +1,5 @@
+id,patient_ref,time_precision,decided_at,fields,outcome,escalated,review_at_period_end
+case-0004,pt-0a91,date,2031-03-02,"{""age_years"":35,""prior_reaction"":false,""selected_product"":""Product A""}",acted,,completed
+case-0008,pt-44be,date,2031-03-09,"{""age_years"":71,""prior_reaction"":true,""selected_product"":null}",declined,true,completed
+case-0012,pt-0a91,date,2031-03-23,"{""age_years"":35,""prior_reaction"":false,""selected_product"":""Product A""}",acted,,not_required
+case-0016,pt-c3d7,period,,"{""age_years"":null,""prior_reaction"":false}",declined,,pending

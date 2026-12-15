@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/human_action.schema.json",
+  "title": "Record layout 0.6.0: human action",
+  "description": "One action by a person on a case or a message.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "patient_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "message_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "actor_role": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "actor_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "acted_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "modified",
+        "rejected",
+        "other"
+      ]
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before": {
+            "$ref": "common.schema.json#/$defs/field_value"
+          },
+          "after": {
+            "$ref": "common.schema.json#/$defs/field_value"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "note": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "assessment": {
+      "type": "string",
+      "enum": [
+        "reference",
+        "baseline",
+        "final",
+        "disagreement_review",
+        "other"
+      ]
+    },
+    "decision_class": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "sides_with": {
+      "type": "string",
+      "enum": [
+        "automated",
+        "reference",
+        "neither"
+      ]
+    },
+    "risk_level": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "case_id"
+      ]
+    },
+    {
+      "required": [
+        "message_id"
+      ]
+    }
+  ],
+  "dependentRequired": {
+    "assessment": [
+      "case_id"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assessment": {
+            "enum": [
+              "reference",
+              "baseline",
+              "final"
+            ]
+          }
+        },
+        "required": [
+          "assessment"
+        ]
+      },
+      "then": {
+        "required": [
+          "decision_class"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "decision_class"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assessment": {
+            "const": "disagreement_review"
+          }
+        },
+        "required": [
+          "assessment"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "sides_with"
+            ]
+          },
+          {
+            "required": [
+              "risk_level"
+            ]
+          }
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "sides_with"
+              ]
+            },
+            {
+              "required": [
+                "risk_level"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

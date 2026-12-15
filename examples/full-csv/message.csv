@@ -1,0 +1,7 @@
+id,patient_ref,time_precision,sequence,conversation_id,direction,sent_at,channel,addressed_to,produced_by,text_as_produced,text_as_delivered,case_id,model,model_version,field_sources,receipt_refs
+msg-001,pt-7f3a,exact,1,conv-001,inbound,2031-03-12T14:00:30Z,in_app,,patient,,"I would like a refill, please.",,,,,
+msg-002,pt-7f3a,exact,5,conv-001,outbound,2031-03-12T14:41:05Z,in_app,patient,ai,Your refill of Product A is approved.,Your refill request has been reviewed by a clinician. Your prescription is for Product B.,cd-001,reply model,5.1,"{""text_as_produced"":{""kind"":""company_reported""}}","[""rcpt-0001""]"
+msg-003,pt-19c2,exact,1,conv-002,inbound,2031-03-14T09:11:12Z,sms,,patient,,"I had a rash last time, ""pretty bad"".
+Is that a problem?",,,,,
+msg-004,pt-19c2,exact,5,conv-002,outbound,2031-03-14T11:02:00Z,sms,patient,staff,,A clinician will call you today about your request.,cd-002,,,,
+msg-005,pt-7f3a,exact,7,conv-003,outbound,2031-03-20T10:00:00Z,sms,patient,ai,Your next refill is due next week.,Your next refill is due next week.,,reply model,5.1,,

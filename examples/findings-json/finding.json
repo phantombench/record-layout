@@ -1,0 +1,402 @@
+[
+  {
+    "id": "f-001",
+    "category": "change_not_notified",
+    "outcome": "found",
+    "evidence": [
+      {
+        "record_type": "version_change",
+        "id": "vc-002",
+        "note": "Prompt change that took effect in the period, recorded as not notified."
+      }
+    ],
+    "rule": "example protocol",
+    "rule_version": "2",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "rule_applied",
+    "severity": "moderate",
+    "summary": "A prompt change took effect without notice.",
+    "sources_relied_on": [
+      {
+        "record_type": "version_change",
+        "id": "vc-002",
+        "field": "notified",
+        "source": {
+          "kind": "company_reported"
+        }
+      },
+      {
+        "record_type": "version_change",
+        "field": "effective_at",
+        "source": {
+          "kind": "company_reported"
+        },
+        "parties_collapsed": true
+      }
+    ],
+    "summary_code": "change_not_notified",
+    "summary_args": {
+      "changes": 1
+    },
+    "catalog_ids": [
+      "EX-2"
+    ]
+  },
+  {
+    "id": "f-002",
+    "category": "stated_figure",
+    "outcome": "not_found",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-002",
+        "stated_value": 0.5,
+        "recomputed_value": 0.5,
+        "role": "subject",
+        "numerator": 1,
+        "denominator": 2
+      },
+      {
+        "record_type": "human_action",
+        "id": "ha-001",
+        "role": "counted",
+        "note": "A case with a clinician's action stated."
+      },
+      {
+        "record_type": "human_action",
+        "id": "ha-003",
+        "role": "counted"
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "figure_recomputed",
+    "summary": "The stated rate agrees with the records under the company's own definition.",
+    "summary_code": "figure_agrees",
+    "summary_args": {
+      "scale": "ratio"
+    },
+    "notes": [
+      {
+        "code": "change_of_product_counted_as_approval",
+        "count": 1
+      }
+    ],
+    "catalog_ids": [
+      "EX-3"
+    ]
+  },
+  {
+    "id": "f-003",
+    "category": "receipt_coverage",
+    "outcome": "could_not_evaluate",
+    "missing": [
+      {
+        "record_type": "case_decision",
+        "field": "receipt_refs",
+        "cause": "field_absent"
+      }
+    ],
+    "rule": "receipt coverage protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "rule_applied",
+    "summary": "No case decision lists the receipts that cover it.",
+    "rule_as_of": "period",
+    "summary_code": "receipts_not_listed",
+    "catalog_ids": [
+      "EX-1"
+    ]
+  },
+  {
+    "id": "f-004",
+    "category": "disclosure_not_recorded",
+    "outcome": "found",
+    "evidence": [
+      {
+        "conversation_id": "conv-003",
+        "note": "An automated message to the patient in a conversation with no disclosure record."
+      },
+      {
+        "record_type": "message",
+        "id": "msg-005"
+      }
+    ],
+    "rule": "example protocol",
+    "rule_version": "2",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "rule_applied",
+    "severity": "high",
+    "patient_ref": "pt-7f3a",
+    "summary": "No disclosure record in this conversation.",
+    "summary_code": "disclosure_not_recorded",
+    "evidence_incomplete": [
+      "evaluator_cap"
+    ],
+    "summary_args": {
+      "messages_listed": 1
+    },
+    "catalog_ids": [
+      "EX-1",
+      "EX-4"
+    ]
+  },
+  {
+    "id": "f-005",
+    "category": "stated_figure",
+    "outcome": "not_found",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-001",
+        "breakdown_group": {
+          "by": "requested_product",
+          "group": "Product A"
+        },
+        "stated_value": 2,
+        "recomputed_value": 2,
+        "role": "subject",
+        "agrees": true
+      },
+      {
+        "record_type": "period_report",
+        "id": "pr-001",
+        "breakdown_group": {
+          "by": "requested_product",
+          "group": "Product B"
+        },
+        "recomputed_value": 0,
+        "note": "A group the report does not state; no case requested it.",
+        "agrees": true
+      },
+      {
+        "record_type": "period_report",
+        "id": "pr-001",
+        "breakdown_group": {
+          "by": "requested_product",
+          "no_value": true
+        },
+        "recomputed_value": 10,
+        "note": "The cases with no requested product, which the report does not state."
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "figure_recomputed",
+    "summary": "The stated breakdown by requested product agrees with the case decisions; the ten cases with no requested product are not in it.",
+    "summary_code": "figure_agrees",
+    "summary_args": {
+      "groups_compared": 3,
+      "groups_differ": 0
+    },
+    "catalog_ids": [
+      "EX-3"
+    ]
+  },
+  {
+    "id": "f-006",
+    "category": "stated_figure",
+    "outcome": "not_evaluated",
+    "cause": "no_figure_definition",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-006"
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "summary": "The evaluator has no definition under which this figure can be recomputed from the records, so it was not attempted.",
+    "summary_code": "figure_unmatched",
+    "catalog_ids": []
+  },
+  {
+    "id": "f-007",
+    "category": "stated_figure",
+    "outcome": "not_found",
+    "record_count": 9,
+    "evidence_total": 10,
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-1",
+        "role": "subject",
+        "stated_value": 0.78,
+        "recomputed_value": 0.778
+      },
+      {
+        "record_type": "case_decision",
+        "id": "c03",
+        "role": "counted",
+        "note": "A false positive: automated refer, reference no_refer."
+      },
+      {
+        "record_type": "case_decision",
+        "id": "c04",
+        "role": "counted",
+        "note": "A false negative: automated no_refer, reference refer."
+      },
+      {
+        "record_type": "case_decision",
+        "id": "c07",
+        "role": "excluded",
+        "note": "Excluded under the protocol; it keeps position 7."
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "rule_as_of": "period",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "figure_recomputed",
+    "summary": "Equivalency agreement over the first nine eligible cases is 7 of 9, which agrees with the stated 0.78.",
+    "summary_code": "figure_agrees",
+    "catalog_ids": [
+      "EX-3"
+    ]
+  },
+  {
+    "id": "f-008",
+    "category": "incident_notification",
+    "outcome": "could_not_evaluate",
+    "missing": [
+      {
+        "record_type": "incident",
+        "field": "notified_at",
+        "cause": "field_absent"
+      },
+      {
+        "record_type": "incident",
+        "field": "identified_at",
+        "cause": "not_placeable"
+      },
+      {
+        "record_type": "incident",
+        "cause": "outside_delivery_period"
+      },
+      {
+        "record_type": "manifest",
+        "field": "time_zone",
+        "cause": "value_not_usable"
+      }
+    ],
+    "evidence": [
+      {
+        "record_type": "incident",
+        "id": "inc-002",
+        "role": "subject"
+      }
+    ],
+    "rule": "example protocol",
+    "rule_version": "2",
+    "rule_as_of": "evaluation",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "rule_applied",
+    "summary": "Whether the incident was notified in time cannot be decided: it has no notice, it is identified by date only, its notice was due after the period, and the deadline is counted in the patients' local days, which a delivery in one time zone does not give.",
+    "summary_code": "notice_not_placeable",
+    "catalog_ids": [
+      "EX-5"
+    ]
+  },
+  {
+    "id": "f-009",
+    "category": "stated_figure",
+    "outcome": "not_evaluated",
+    "cause": "no_rule_in_force",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-003",
+        "breakdown_by": "reason",
+        "role": "subject",
+        "not_compared": "other"
+      }
+    ],
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "summary": "No rule in force says how escalations are to be broken down by reason, so the breakdown was not compared.",
+    "summary_code": "breakdown_not_compared",
+    "summary_args": {
+      "reason": "no_rule_in_force"
+    },
+    "catalog_ids": [
+      "EX-3"
+    ]
+  },
+  {
+    "id": "f-010",
+    "category": "stated_figure",
+    "outcome": "found",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-005",
+        "role": "subject",
+        "list_comparison": {
+          "equal": false,
+          "only_stated": 0,
+          "only_recomputed": 1
+        }
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "figure_recomputed",
+    "severity": "moderate",
+    "summary": "The stated list of products issued leaves out one product the records show was issued.",
+    "summary_code": "figure_differs",
+    "summary_args": {
+      "stated_kind": "list"
+    },
+    "catalog_ids": [
+      "EX-3"
+    ]
+  },
+  {
+    "id": "f-011",
+    "category": "stated_figure",
+    "outcome": "not_found",
+    "evidence": [
+      {
+        "record_type": "period_report",
+        "id": "pr-003",
+        "role": "subject",
+        "stated_value": 1,
+        "recomputed_value": 1
+      },
+      {
+        "record_type": "period_report",
+        "id": "pr-003",
+        "breakdown_by": "reason",
+        "not_compared": "not_recomputable",
+        "note": "The reason is free text the company wrote."
+      }
+    ],
+    "rule": "stated figure protocol",
+    "rule_version": "1.0",
+    "method": "example evaluator procedure",
+    "method_version": "0.3",
+    "method_kind": "figure_recomputed",
+    "summary": "The stated count of escalations agrees with the records; its breakdown by reason was not compared.",
+    "summary_code": "figure_agrees",
+    "summary_args": {
+      "groups_compared": 0
+    },
+    "catalog_ids": [
+      "EX-3",
+      "EX-4"
+    ]
+  }
+]

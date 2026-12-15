@@ -1,0 +1,13 @@
+id,patient_ref,time_precision,sequence,conversation_id,decided_at,effective_at,fields,outcome,escalated,review_at_period_end,output_text,model,model_version,field_sources,encounter_ref,function,decision_class,stage_run,stage_position,baseline_case,excluded_under
+cd-001,pt-7f3a,exact,2,conv-001,2031-03-12T14:01:10Z,2031-03-12T14:39:30Z,"{""age_years"":47,""prior_reaction"":false,""requested_product"":""Product A"",""last_visit"":""2030-11-02"",""selected_product"":""Product A""}",acted,,completed,"Refill of Product A, 30 days.",intake model,2.4,,,,,,,,
+cd-002,pt-19c2,exact,2,conv-002,2031-03-14T09:12:40Z,,"{""age_years"":62,""prior_reaction"":true,""requested_product"":""Product A"",""last_visit"":null,""selected_product"":null}",declined,true,completed,,intake model,2.4,"{""fields.last_visit"":{""kind"":""independently_captured"",""party"":""capture-service-1""}}",,,,,,,
+c01,pt-01,exact,,,2031-03-01T10:00:00Z,,,,,,,,,,enc-01,screen-a,refer,run-2,1,true,
+c02,pt-02,exact,,,2031-03-02T10:00:00Z,,,,,,,,,,enc-02,screen-a,no_refer,run-2,2,true,
+c03,pt-03,exact,,,2031-03-03T10:00:00Z,,,,,,,,,,enc-03,screen-a,refer,run-2,3,,
+c04,pt-04,exact,,,2031-03-04T10:00:00Z,,,,,,,,,,enc-04,screen-a,no_refer,run-2,4,,
+c05,pt-05,exact,,,2031-03-05T10:00:00Z,,,,,,,,,,enc-05,screen-a,refer,run-2,5,true,
+c06,pt-06,exact,,,2031-03-06T10:00:00Z,,,,,,,,,,enc-06,screen-a,no_refer,run-2,6,true,
+c07,pt-07,exact,,,2031-03-07T10:00:00Z,,,,,,,,,,enc-07,screen-a,refer,run-2,7,,example protocol
+c08,pt-08,exact,,,2031-03-08T10:00:00Z,,,,,,,,,,enc-08,screen-a,no_refer,run-2,8,,
+c09,pt-09,exact,,,2031-03-09T10:00:00Z,,,,,,,,,,enc-09,screen-a,refer,run-2,9,,
+c10,pt-10,exact,,,2031-03-10T10:00:00Z,,,,,,,,,,enc-10,screen-a,no_refer,run-2,10,,

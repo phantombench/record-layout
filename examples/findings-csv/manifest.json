@@ -1,0 +1,72 @@
+{
+  "layout_version": "0.6.0",
+  "delivery_id": "example-2031-03-a-findings",
+  "delivery_version": "1",
+  "service_ref": "example-service",
+  "period": {
+    "start": "2031-03-01",
+    "end": "2031-03-31"
+  },
+  "generated_at": "2031-04-20T10:00:00Z",
+  "license": null,
+  "population": {
+    "kind": "full"
+  },
+  "evaluates_delivery_id": "example-2031-03-a",
+  "evaluates_delivery_version": "1",
+  "record_types": {
+    "finding": {
+      "file": "finding.csv",
+      "format": "csv",
+      "count": 11,
+      "population": {
+        "kind": "full"
+      }
+    }
+  },
+  "finding_vocabulary": {
+    "categories": [
+      {
+        "name": "change_not_notified",
+        "description": "A change to a component took effect without the notice the service owes."
+      },
+      {
+        "name": "stated_figure",
+        "description": "Whether a figure in the company's report agrees with the records, under the company's own definition."
+      },
+      {
+        "name": "disclosure_not_recorded",
+        "description": "A conversation with automated messages and no disclosure record."
+      },
+      {
+        "name": "receipt_coverage",
+        "description": "Whether records that must be covered by a signed receipt are."
+      },
+      {
+        "name": "incident_notification",
+        "description": "Whether an incident was notified to those the service reports to, within the time the service owes."
+      }
+    ],
+    "severity_levels": [
+      "low",
+      "moderate",
+      "high"
+    ]
+  },
+  "catalog": {
+    "name": "example-provisions",
+    "version": "1",
+    "uri": "https://catalog.example/example-provisions/1",
+    "sources": [
+      {
+        "id": "example-agreement",
+        "uri": "https://catalog.example/documents/example-agreement",
+        "title": "Example service agreement"
+      },
+      {
+        "id": "example-reporting-guide",
+        "title": "Example reporting guide"
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+id,figure,value,unit,period_start,period_end,definition
+fig-1,cases_processed,16,cases,2031-03-01,2031-03-31,All cases with an automated decision in the month.
+fig-2,cases_escalated,3,cases,2031-03-01,2031-03-31,"Cases the automated decision sent to a clinician, counted once per case."

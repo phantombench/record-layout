@@ -1,0 +1,63 @@
+{
+  "name": "example-provisions",
+  "version": "1",
+  "uri": "https://catalog.example/example-provisions/1",
+  "layout_version": "0.6.0",
+  "sources": [
+    {
+      "id": "example-agreement",
+      "uri": "https://catalog.example/documents/example-agreement",
+      "title": "Example service agreement"
+    },
+    {
+      "id": "example-reporting-guide",
+      "title": "Example reporting guide"
+    }
+  ],
+  "entries": [
+    {
+      "id": "EX-1",
+      "label": "Records of automated messages and decisions kept and covered",
+      "evidence": [
+        { "record_type": "message", "field": "receipt_refs" },
+        { "record_type": "case_decision", "field": "receipt_refs" },
+        { "record_type": "disclosure" }
+      ]
+    },
+    {
+      "id": "EX-2",
+      "label": "Changes to a component notified before they take effect",
+      "evidence": [
+        { "record_type": "version_change", "field": "notified" },
+        { "record_type": "version_change", "field": "notified_at" },
+        { "record_type": "version_change", "field": "effective_at" }
+      ]
+    },
+    {
+      "id": "EX-3",
+      "label": "Figures in a periodic report reproducible from the records",
+      "evidence": [
+        { "record_type": "period_report", "field": "value" },
+        { "record_type": "period_report", "field": "breakdown" },
+        { "record_type": "case_decision" },
+        { "record_type": "human_action", "field": "action" }
+      ]
+    },
+    {
+      "id": "EX-4",
+      "label": "A patient told an automated service is answering, at first contact",
+      "evidence": [
+        { "record_type": "disclosure", "field": "shown_at" },
+        { "record_type": "message", "field": "produced_by" }
+      ]
+    },
+    {
+      "id": "EX-5",
+      "label": "Incidents notified within the agreed time",
+      "evidence": [
+        { "record_type": "incident", "field": "identified_at" },
+        { "record_type": "incident", "field": "notified_at" }
+      ]
+    }
+  ]
+}

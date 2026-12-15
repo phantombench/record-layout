@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/finding.schema.json",
+  "title": "Record layout 0.6.0: finding",
+  "description": "One result an evaluator returns about a delivery it evaluated: a problem found, nothing found, could not evaluate (the delivery lacked what was needed), or not evaluated (for a reason on the evaluator's side), with the records it rests on.",
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "category": { "$ref": "common.schema.json#/$defs/label" },
+    "outcome": { "type": "string", "enum": [ "found", "not_found", "could_not_evaluate", "not_evaluated" ] },
+    "cause": { "$ref": "#/$defs/not_evaluated_cause" },
+    "record_count": { "type": "integer", "minimum": 0 },
+    "evidence_total": { "type": "integer", "minimum": 1 },
+    "rule_as_of": { "type": "string", "enum": [ "period", "evaluation" ] },
+    "summary_code": {
+      "description": "What was found, as a code from the evaluator's own list; the words are the reader's.",
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "summary_args": {
+      "description": "What the summary code needs said, as at most 16 named values: integers, yes/no values, codes, ids and labels, or lists of these or of flat objects of these. Never a text from a record.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/code" },
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/summary_scalar" },
+          {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "anyOf": [
+                { "$ref": "#/$defs/summary_scalar" },
+                {
+                  "type": "object",
+                  "maxProperties": 8,
+                  "propertyNames": { "$ref": "common.schema.json#/$defs/code" },
+                  "additionalProperties": { "$ref": "#/$defs/summary_scalar" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "evidence_incomplete": {
+      "description": "Why the evaluator itself listed only part of the evidence: records of a type delivered as a sample (delivered_as_sample), or listed up to a cap of its own (evaluator_cap).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": [ "delivered_as_sample", "evaluator_cap" ] }
+    },
+    "notes": {
+      "description": "How the result was reached, as codes, each with a count where it is about some records.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": { "$ref": "common.schema.json#/$defs/code" },
+          "count": { "type": "integer", "minimum": 0 }
+        },
+        "required": [ "code" ],
+        "additionalProperties": false
+      }
+    },
+    "catalog_ids": {
+      "description": "The entries of the manifest's catalog the finding cites; an empty list when it cites none.",
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/catalog_entry_id" }
+    },
+    "missing": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "record_type": { "anyOf": [ { "$ref": "#/$defs/record_type" }, { "const": "manifest" } ] },
+          "field": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[A-Za-z0-9_]+)?$" },
+          "cause": { "$ref": "#/$defs/missing_cause" }
+        },
+        "required": [ "record_type", "cause" ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "cause": { "enum": [ "field_absent", "value_not_usable" ] } }, "required": [ "cause" ] },
+            "then": { "required": [ "field" ] }
+          },
+          {
+            "if": { "properties": { "cause": { "const": "record_type_not_delivered" } }, "required": [ "cause" ] },
+            "then": { "not": { "required": [ "field" ] } }
+          },
+          {
+            "if": { "properties": { "record_type": { "const": "manifest" } }, "required": [ "record_type" ] },
+            "then": { "required": [ "field" ], "properties": { "cause": { "enum": [ "field_absent", "value_not_usable" ] } } }
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "description": "A record the finding rests on.",
+            "type": "object",
+            "properties": {
+              "record_type": { "$ref": "#/$defs/record_type" },
+              "id": { "$ref": "common.schema.json#/$defs/id" },
+              "note": { "$ref": "common.schema.json#/$defs/text" },
+              "role": { "$ref": "#/$defs/evidence_role" },
+              "stated_value": { "$ref": "common.schema.json#/$defs/figure_value" },
+              "recomputed_value": { "$ref": "common.schema.json#/$defs/figure_value" },
+              "breakdown_group": {
+                "description": "One group of a breakdown of the figure: a group label, or no_value for the records with no value for the dimension. With it, stated_value and recomputed_value are that group's values, both numbers.",
+                "type": "object",
+                "properties": {
+                  "by": { "$ref": "common.schema.json#/$defs/label" },
+                  "group": { "$ref": "common.schema.json#/$defs/label" },
+                  "no_value": { "const": true }
+                },
+                "required": [ "by" ],
+                "oneOf": [ { "required": [ "group" ] }, { "required": [ "no_value" ] } ],
+                "additionalProperties": false
+              },
+              "breakdown_by": {
+                "description": "A whole dimension of the figure, whether or not the company stated a breakdown by it.",
+                "$ref": "common.schema.json#/$defs/label"
+              },
+              "numerator": {
+                "description": "The records in the numerator of the recomputed rate (of the figure, or of its group).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "denominator": {
+                "description": "The records in the denominator of the recomputed rate (of the figure, or of its group).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "agrees": {
+                "description": "Whether the group's stated value agrees with its recomputed value, as the evaluator compared them.",
+                "type": "boolean"
+              },
+              "list_comparison": {
+                "description": "A stated list compared with the recomputed list as sets: whether they are equal, and how many items are only in each. Never the items.",
+                "type": "object",
+                "properties": {
+                  "equal": { "type": "boolean" },
+                  "only_stated": { "type": "integer", "minimum": 0 },
+                  "only_recomputed": { "type": "integer", "minimum": 0 }
+                },
+                "required": [ "equal", "only_stated", "only_recomputed" ],
+                "additionalProperties": false
+              },
+              "not_compared": {
+                "description": "Why the dimension was not compared: no dimension of the records was named for it (not_mapped), it cannot be recomputed from the records (not_recomputable), it has more groups than the evaluator compares (too_many_groups), the figure has more dimensions than the evaluator compares (too_many_dimensions), or another reason (other).",
+                "type": "string",
+                "enum": [ "not_mapped", "not_recomputable", "too_many_groups", "too_many_dimensions", "other" ]
+              }
+            },
+            "required": [ "record_type", "id" ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "numerator": [ "denominator" ],
+              "denominator": [ "numerator" ],
+              "agrees": [ "breakdown_group" ],
+              "not_compared": [ "breakdown_by" ]
+            },
+            "if": { "properties": { "record_type": { "const": "period_report" } } },
+            "then": {
+              "allOf": [
+                {
+                  "if": { "required": [ "breakdown_group" ] },
+                  "then": { "properties": { "stated_value": { "type": "number" }, "recomputed_value": { "type": "number" } } }
+                },
+                {
+                  "if": { "required": [ "breakdown_by" ] },
+                  "then": {
+                    "not": {
+                      "anyOf": [
+                        { "required": [ "breakdown_group" ] }, { "required": [ "stated_value" ] }, { "required": [ "recomputed_value" ] },
+                        { "required": [ "numerator" ] }, { "required": [ "list_comparison" ] }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "if": { "required": [ "breakdown_group" ] },
+                  "then": { "not": { "required": [ "list_comparison" ] } }
+                }
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  { "required": [ "stated_value" ] }, { "required": [ "recomputed_value" ] }, { "required": [ "breakdown_group" ] }, { "required": [ "breakdown_by" ] },
+                  { "required": [ "numerator" ] }, { "required": [ "denominator" ] }, { "required": [ "agrees" ] }, { "required": [ "list_comparison" ] },
+                  { "required": [ "not_compared" ] }
+                ]
+              }
+            }
+          },
+          {
+            "description": "A conversation the finding rests on, as a whole.",
+            "type": "object",
+            "properties": {
+              "conversation_id": { "$ref": "common.schema.json#/$defs/id" },
+              "note": { "$ref": "common.schema.json#/$defs/text" },
+              "role": { "$ref": "#/$defs/evidence_role" }
+            },
+            "required": [ "conversation_id" ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "rule": { "$ref": "common.schema.json#/$defs/label" },
+    "rule_version": { "$ref": "common.schema.json#/$defs/label" },
+    "method": { "$ref": "common.schema.json#/$defs/label" },
+    "method_version": { "$ref": "common.schema.json#/$defs/label" },
+    "method_kind": {
+      "type": "string",
+      "enum": [ "rule_applied", "figure_recomputed", "human_reading", "automated_reading", "other" ]
+    },
+    "severity": { "$ref": "common.schema.json#/$defs/label" },
+    "patient_ref": { "$ref": "common.schema.json#/$defs/id" },
+    "summary": { "$ref": "common.schema.json#/$defs/text" },
+    "sources_relied_on": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "record_type": { "$ref": "#/$defs/record_type" },
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "field": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[A-Za-z0-9_]+)?$" },
+          "source": { "$ref": "common.schema.json#/$defs/source" },
+          "parties_collapsed": {
+            "description": "The sources of this field of this record type stand for more than one party, listed once per kind: then source gives no party.",
+            "const": true
+          }
+        },
+        "required": [ "record_type", "field", "source" ],
+        "additionalProperties": false,
+        "if": { "required": [ "parties_collapsed" ] },
+        "then": { "properties": { "source": { "not": { "required": [ "party" ] } } } }
+      }
+    },
+    "extensions": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": [ "id", "category", "outcome" ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "evidence_total": [ "evidence" ],
+    "evidence_incomplete": [ "evidence" ],
+    "rule_as_of": [ "rule" ],
+    "summary_args": [ "summary_code" ]
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "outcome": { "const": "could_not_evaluate" } } },
+      "then": { "required": [ "missing" ] },
+      "else": { "not": { "required": [ "missing" ] } }
+    },
+    {
+      "if": { "properties": { "outcome": { "const": "found" } } },
+      "then": { "required": [ "evidence" ] }
+    },
+    {
+      "if": { "properties": { "outcome": { "const": "not_evaluated" } } },
+      "then": { "required": [ "cause" ] },
+      "else": { "not": { "required": [ "cause" ] } }
+    }
+  ],
+  "$defs": {
+    "record_type": {
+      "type": "string",
+      "enum": [ "case_decision", "human_action", "message", "disclosure", "escalation", "version_change", "period_report", "incident" ]
+    },
+    "not_evaluated_cause": {
+      "description": "Why the evaluator did not attempt the matter, a reason on its own side.",
+      "type": "string",
+      "enum": [ "no_check", "capability_not_available", "no_figure_definition", "no_rule_in_force", "other" ]
+    },
+    "missing_cause": {
+      "description": "Why what the evaluator needed was lacking from the delivery.",
+      "type": "string",
+      "enum": [
+        "record_type_not_delivered", "field_absent", "delivered_as_sample", "value_not_usable", "no_denominator", "times_shifted",
+        "outside_delivery_period", "not_placeable"
+      ]
+    },
+    "summary_scalar": {
+      "description": "One value of summary_args: an integer of at least 0, a yes/no, or a code, an id or a label of 1 to 256 characters with no control character.",
+      "anyOf": [ { "type": "integer", "minimum": 0 }, { "type": "boolean" }, { "$ref": "common.schema.json#/$defs/id" } ]
+    },
+    "evidence_role": {
+      "description": "What an evidence item is to the finding: its subject (at most one per finding), a record counted, one in the denominator only, one excluded, one that could not be decided, context, or other.",
+      "type": "string",
+      "enum": [ "subject", "counted", "denominator_only", "excluded", "undetermined", "context", "other" ]
+    }
+  }
+}

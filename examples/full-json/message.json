@@ -1,0 +1,81 @@
+[
+  {
+    "id": "msg-001",
+    "conversation_id": "conv-001",
+    "patient_ref": "pt-7f3a",
+    "direction": "inbound",
+    "time_precision": "exact",
+    "sequence": 1,
+    "sent_at": "2031-03-12T14:00:30Z",
+    "channel": "in_app",
+    "produced_by": "patient",
+    "text_as_delivered": "I would like a refill, please."
+  },
+  {
+    "id": "msg-002",
+    "conversation_id": "conv-001",
+    "patient_ref": "pt-7f3a",
+    "direction": "outbound",
+    "time_precision": "exact",
+    "sequence": 5,
+    "sent_at": "2031-03-12T14:41:05Z",
+    "channel": "in_app",
+    "addressed_to": "patient",
+    "produced_by": "ai",
+    "text_as_produced": "Your refill of Product A is approved.",
+    "text_as_delivered": "Your refill request has been reviewed by a clinician. Your prescription is for Product B.",
+    "case_id": "cd-001",
+    "model": "reply model",
+    "model_version": "5.1",
+    "field_sources": {
+      "text_as_produced": {
+        "kind": "company_reported"
+      }
+    },
+    "receipt_refs": [
+      "rcpt-0001"
+    ]
+  },
+  {
+    "id": "msg-003",
+    "conversation_id": "conv-002",
+    "patient_ref": "pt-19c2",
+    "direction": "inbound",
+    "time_precision": "exact",
+    "sequence": 1,
+    "sent_at": "2031-03-14T09:11:12Z",
+    "channel": "sms",
+    "produced_by": "patient",
+    "text_as_delivered": "I had a rash last time, \"pretty bad\".\nIs that a problem?"
+  },
+  {
+    "id": "msg-004",
+    "conversation_id": "conv-002",
+    "patient_ref": "pt-19c2",
+    "direction": "outbound",
+    "time_precision": "exact",
+    "sequence": 5,
+    "sent_at": "2031-03-14T11:02:00Z",
+    "channel": "sms",
+    "addressed_to": "patient",
+    "produced_by": "staff",
+    "text_as_delivered": "A clinician will call you today about your request.",
+    "case_id": "cd-002"
+  },
+  {
+    "id": "msg-005",
+    "conversation_id": "conv-003",
+    "patient_ref": "pt-7f3a",
+    "direction": "outbound",
+    "time_precision": "exact",
+    "sequence": 7,
+    "sent_at": "2031-03-20T10:00:00Z",
+    "channel": "sms",
+    "addressed_to": "patient",
+    "produced_by": "ai",
+    "text_as_produced": "Your next refill is due next week.",
+    "text_as_delivered": "Your next refill is due next week.",
+    "model": "reply model",
+    "model_version": "5.1"
+  }
+]

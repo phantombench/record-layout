@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/incident.schema.json",
+  "title": "Record layout 0.6.0: incident",
+  "description": "One harmful incident, or suspected harmful incident, recorded in the period: its kind, what it concerns, its severity, when it happened, was identified and was notified, and where its investigation stood at the end of the period.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "patient_ref": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "time_precision": {
+      "$ref": "common.schema.json#/$defs/time_precision"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "failure_to_escalate",
+        "wrong_or_incomplete_recommendation",
+        "contraindication_or_allergy_missed",
+        "dosing_error",
+        "outside_formulary_or_limits",
+        "outside_clinical_scope",
+        "safety_check_failed",
+        "record_loss",
+        "privacy_incident",
+        "patient_harm",
+        "diagnostic_error",
+        "care_delay_advised",
+        "fabricated_patient_fact",
+        "security_incident",
+        "other"
+      ]
+    },
+    "case_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "message_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "function": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "severity": {
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "identified_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "notified_at": {
+      "$ref": "common.schema.json#/$defs/when"
+    },
+    "investigation": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ]
+    },
+    "investigation_outcome": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "field_sources": {
+      "$ref": "common.schema.json#/$defs/field_sources"
+    },
+    "receipt_refs": {
+      "$ref": "common.schema.json#/$defs/ids"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "id",
+    "kind"
+  ],
+  "additionalProperties": false
+}

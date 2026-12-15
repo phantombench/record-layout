@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phantombench.org/layout/0.6.0/schema/manifest.schema.json",
+  "title": "Record layout 0.6.0: delivery manifest",
+  "description": "Describes one delivery: the layout version, the period, what record types it contains and in what files, how many of each, whether each is the full population or a sample, the default source of each record type, the service's declared case-decision fields, and, for a delivery of findings, the delivery it evaluates.",
+  "type": "object",
+  "properties": {
+    "layout_version": {
+      "description": "The version of this layout the delivery conforms to.",
+      "type": "string",
+      "pattern": "^0\\.6\\.(0|[1-9][0-9]*)$"
+    },
+    "delivery_id": { "$ref": "common.schema.json#/$defs/id" },
+    "delivery_version": { "$ref": "common.schema.json#/$defs/label" },
+    "service_ref": { "$ref": "common.schema.json#/$defs/id" },
+    "period": {
+      "type": "object",
+      "properties": {
+        "start": { "$ref": "common.schema.json#/$defs/date" },
+        "end": { "$ref": "common.schema.json#/$defs/date" }
+      },
+      "required": [ "start", "end" ],
+      "additionalProperties": false
+    },
+    "generated_at": { "$ref": "common.schema.json#/$defs/datetime" },
+    "license": {
+      "description": "The license the delivery is released under, or null while none has been chosen.",
+      "type": [ "string", "null" ]
+    },
+    "population": {
+      "description": "The statement for the delivery as a whole: full when every record type is the full population, otherwise sample or mixed.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": [ "full", "sample", "mixed" ] },
+        "note": { "type": "string" }
+      },
+      "required": [ "kind" ],
+      "additionalProperties": false
+    },
+    "time_zone": {
+      "description": "The time zone in which date-only values are expressed, as a UTC offset or a time zone database name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "time_shift": {
+      "description": "Whether times were shifted for de-identification: none, by one constant offset per patient, or by one constant offset for the whole delivery.",
+      "type": "string",
+      "enum": [ "none", "per_patient", "per_delivery" ]
+    },
+    "evaluates_delivery_id": {
+      "description": "For a delivery of findings: the delivery_id of the delivery it evaluates.",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "evaluates_delivery_version": {
+      "description": "For a delivery of findings: the delivery_version of the delivery it evaluates.",
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "deidentification_standard": {
+      "description": "A label for the de-identification standard the service states the delivery meets. Recorded as stated; the layout does not judge it.",
+      "$ref": "common.schema.json#/$defs/label"
+    },
+    "protocols": {
+      "description": "The agreements or protocols the service runs under during the period, each by label and version.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "$ref": "common.schema.json#/$defs/label" },
+          "version": { "$ref": "common.schema.json#/$defs/label" }
+        },
+        "required": [ "name", "version" ],
+        "additionalProperties": false
+      }
+    },
+    "stable_ids": {
+      "description": "True when record ids and patient references are the same in every delivery of this service.",
+      "type": "boolean"
+    },
+    "record_types": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [ "case_decision", "human_action", "message", "disclosure", "escalation", "version_change", "period_report", "incident", "finding" ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.(json|csv)$" },
+          "format": { "type": "string", "enum": [ "json", "csv" ] },
+          "count": { "type": "integer", "minimum": 0 },
+          "population": { "$ref": "common.schema.json#/$defs/population" },
+          "default_source": { "$ref": "common.schema.json#/$defs/source" }
+        },
+        "required": [ "file", "format", "count", "population" ],
+        "additionalProperties": false
+      }
+    },
+    "field_dictionary": {
+      "description": "The service's own case-decision fields.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
+          "type": { "type": "string", "enum": [ "number", "boolean", "text", "date" ] },
+          "unit": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "enum": [ "input", "output" ] },
+          "allowed_values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string" }
+          },
+          "description": { "type": "string" }
+        },
+        "required": [ "name", "type" ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "type": { "const": "text" } } },
+            "else": { "not": { "required": [ "allowed_values" ] } }
+          },
+          {
+            "if": { "properties": { "type": { "const": "number" } } },
+            "else": { "not": { "required": [ "unit" ] } }
+          }
+        ]
+      }
+    },
+    "clinical_functions": {
+      "description": "The clinical functions whose decisions the delivery carries: each with every class a decision can take and the classes that count as positive.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "$ref": "common.schema.json#/$defs/label" },
+          "classes": { "$ref": "common.schema.json#/$defs/labels" },
+          "positive_classes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "common.schema.json#/$defs/label" }
+          },
+          "unit": { "type": "string", "enum": [ "case", "interval" ] },
+          "reference_method": { "type": "string", "enum": [ "working_decision", "parallel" ] },
+          "substantial_limit": { "type": "integer", "minimum": 0 },
+          "description": { "$ref": "common.schema.json#/$defs/text" }
+        },
+        "required": [ "name", "classes", "positive_classes" ],
+        "additionalProperties": false
+      }
+    },
+    "disagreement_scale": {
+      "description": "How disagreements are rated: the risk levels, lowest first; the lowest level at which a disagreement is substantial; and how many of a case's reviewers must rate it so.",
+      "type": "object",
+      "properties": {
+        "levels": { "$ref": "common.schema.json#/$defs/labels" },
+        "substantial_from": { "$ref": "common.schema.json#/$defs/label" },
+        "quorum": { "$ref": "common.schema.json#/$defs/volume" }
+      },
+      "required": [ "levels", "substantial_from", "quorum" ],
+      "additionalProperties": false
+    },
+    "gated_measures": {
+      "description": "The measures a stage gate tests, per function: the look-up volumes, and the margin below the baseline or the floor fixed in advance.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "function": { "$ref": "common.schema.json#/$defs/label" },
+          "measure": {
+            "type": "string",
+            "enum": [ "equivalency_agreement", "sensitivity", "specificity", "alignment_rate", "aligned_sensitivity", "aligned_specificity" ]
+          },
+          "lookup_volumes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "common.schema.json#/$defs/volume" }
+          },
+          "margin": { "type": "number", "minimum": 0, "maximum": 1 },
+          "floor": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": [ "function", "measure", "lookup_volumes" ],
+        "additionalProperties": false,
+        "anyOf": [ { "required": [ "margin" ] }, { "required": [ "floor" ] } ]
+      }
+    },
+    "stage_runs": {
+      "description": "Each run of a deployment stage that overlaps the period: when it started, how it ended, and how its gate is tested.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "stage": { "$ref": "common.schema.json#/$defs/label" },
+          "started_at": { "$ref": "common.schema.json#/$defs/when" },
+          "ended_at": { "$ref": "common.schema.json#/$defs/when" },
+          "ended_by": { "type": "string", "enum": [ "advanced", "regressed", "stopped" ] },
+          "gate": { "type": "string", "enum": [ "lookup_volume", "sliding_window" ] },
+          "window_days": { "$ref": "common.schema.json#/$defs/volume" }
+        },
+        "required": [ "id", "stage", "started_at" ],
+        "additionalProperties": false,
+        "dependentRequired": { "ended_by": [ "ended_at" ], "window_days": [ "gate" ] },
+        "if": { "required": [ "window_days" ] },
+        "then": { "properties": { "gate": { "const": "sliding_window" } } }
+      }
+    },
+    "incident_scale": {
+      "description": "Incident severity levels, lowest first, and the lowest level that counts as severe.",
+      "type": "object",
+      "properties": {
+        "levels": { "$ref": "common.schema.json#/$defs/labels" },
+        "severe_from": { "$ref": "common.schema.json#/$defs/label" }
+      },
+      "required": [ "levels", "severe_from" ],
+      "additionalProperties": false
+    },
+    "finding_vocabulary": {
+      "description": "For a delivery of findings: the categories its findings use and, where severity is given, the severity levels from lowest to highest.",
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "$ref": "common.schema.json#/$defs/label" },
+              "description": { "type": "string" }
+            },
+            "required": [ "name" ],
+            "additionalProperties": false
+          }
+        },
+        "severity_levels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/label" }
+        }
+      },
+      "required": [ "categories" ],
+      "additionalProperties": false
+    },
+    "catalog": {
+      "description": "The catalog of provisions the findings of this delivery cite, by name and version, with the documents its entries come from. The catalog itself is not part of the delivery.",
+      "$ref": "common.schema.json#/$defs/catalog",
+      "unevaluatedProperties": false
+    },
+    "extensions": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": [ "layout_version", "delivery_id", "service_ref", "period", "generated_at", "license", "population", "record_types" ],
+  "additionalProperties": false,
+  "if": { "properties": { "record_types": { "required": [ "finding" ] } }, "required": [ "record_types" ] },
+  "then": { "required": [ "evaluates_delivery_id" ] }
+}
