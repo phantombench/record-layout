@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.0/schema/common.schema.json",
-  "title": "Record layout 0.6.0: shared definitions",
+  "$id": "https://phantombench.org/layout/0.6.1/schema/common.schema.json",
+  "title": "Record layout 0.6.1: shared definitions",
   "description": "Value types shared by the manifest and every record type. Not a record type itself.",
   "$defs": {
     "id": {

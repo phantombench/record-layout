@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.0/schema/manifest.schema.json",
-  "title": "Record layout 0.6.0: delivery manifest",
+  "$id": "https://phantombench.org/layout/0.6.1/schema/manifest.schema.json",
+  "title": "Record layout 0.6.1: delivery manifest",
   "description": "Describes one delivery: the layout version, the period, what record types it contains and in what files, how many of each, whether each is the full population or a sample, the default source of each record type, the service's declared case-decision fields, and, for a delivery of findings, the delivery it evaluates.",
   "type": "object",
   "properties": {

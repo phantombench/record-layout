@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check deliveries against record layout 0.6.0.
+"""Check deliveries against record layout 0.6.1.
 
 Usage, from this directory:
 
@@ -77,7 +77,7 @@ from referencing import Registry, Resource
 HERE = Path(__file__).resolve().parent
 # The layout version this validator checks; a catalog's layout_version
 # must be of the same minor version.
-LAYOUT_VERSION = "0.6.0"
+LAYOUT_VERSION = "0.6.1"
 
 # The largest CSV cell a reader must accept, in characters: 64 Mi. Python's
 # csv reader refuses a field over 131,072 characters by default, and a cell

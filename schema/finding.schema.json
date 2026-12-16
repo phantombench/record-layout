@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.0/schema/finding.schema.json",
-  "title": "Record layout 0.6.0: finding",
+  "$id": "https://phantombench.org/layout/0.6.1/schema/finding.schema.json",
+  "title": "Record layout 0.6.1: finding",
   "description": "One result an evaluator returns about a delivery it evaluated: a problem found, nothing found, could not evaluate (the delivery lacked what was needed), or not evaluated (for a reason on the evaluator's side), with the records it rests on.",
   "type": "object",
   "properties": {

@@ -1,5 +1,5 @@
 {
-  "layout_version": "0.6.0",
+  "layout_version": "0.6.1",
   "delivery_id": "example-2031-03-thin",
   "service_ref": "example-service",
   "period": { "start": "2031-03-01", "end": "2031-03-31" },

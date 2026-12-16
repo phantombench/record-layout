@@ -1,4 +1,4 @@
-A common record layout for a period of a service's records
+A common record layout for a period of a clinical AI service's records
 Copyright 2026 Any Biosignal, Inc.
 
 This work is released under two licenses, by kind of file.
@@ -13,5 +13,5 @@ This work is released under two licenses, by kind of file.
 To attribute the text or the examples, give the title, the version, and the
 address of the version you used, for example:
 
-  A common record layout for a period of a service's records, version 0.6.0.
-  https://phantombench.org/layout/0.6.0/
+  A common record layout for a period of a clinical AI service's records, version 0.6.1.
+  https://phantombench.org/layout/0.6.1/

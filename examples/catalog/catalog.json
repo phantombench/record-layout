@@ -2,7 +2,7 @@
   "name": "example-provisions",
   "version": "1",
   "uri": "https://catalog.example/example-provisions/1",
-  "layout_version": "0.6.0",
+  "layout_version": "0.6.1",
   "sources": [
     {
       "id": "example-agreement",

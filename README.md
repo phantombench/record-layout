@@ -1,6 +1,6 @@
-# A common record layout for a period of a service's records
+# A common record layout for a period of a clinical AI service's records
 
-Version 0.6.0. **Draft for comment.** Nothing in this version is final.
+Version 0.6.1. **Draft for comment.** Nothing in this version is final.
 
 ## Purpose
 
@@ -527,7 +527,7 @@ For one function, over a set of **eligible cases** (case decisions of the functi
 - **Without sight of the automated decision.** Every measure built on the reference class needs a decision made without sight of the automated decision. A review of the automated decision made after seeing it (an `action` of `approved`, `modified` or `rejected`) is not a reference: it supports `acceptance_rate` only.
 - **Positive.** A class in `positive_classes`.
 - **Counts.** TP: both positive. TN: both negative. FP: automated positive, reference negative. FN: automated negative, reference positive.
-- **Missing inputs.** A case without both classes is not assessed. It is never counted as agreeing or disagreeing. A measure over a set holding such a case cannot be computed for that set.
+- **Missing inputs.** A case without both classes is not assessed. It is never counted as agreeing or disagreeing. A measure cannot be computed over a set when the set holds such a case and the case could fall in that measure's denominator. A case known to be reference-positive with no automated class stops sensitivity and agreement; it does not stop specificity.
 - **Equivalency agreement** = (TP + TN) / (TP + TN + FP + FN).
 - **Sensitivity** = TP / (TP + FN).
 - **Specificity** = TN / (TN + FP).
@@ -540,13 +540,13 @@ For one function, over a set of **eligible cases** (case decisions of the functi
 - **Aligned specificity** = (TN + aligned FP) / (TN + FP).
 - **Substantial disagreement.** A disagreement where at least `quorum` of its reviewers give a `risk_level` at or above `substantial_from`.
 - **Influenced case.** A case with a `final` action whose class differs from the reference class in being positive or negative.
-- **Acceptance rate.** Among cases with a human action carrying `action`: the share whose last such action, in `sequence` order, is `approved`. It is the share of automated outputs a person accepted, not the share of requests the automated service approved; the latter is a figure with no `measure`, recomputable from the case decisions' `outcome`.
+- **Acceptance rate.** Among cases with a human action carrying `action`, whether the action names the case alone or also one of its messages: the share whose last such action, in `sequence` order, is `approved`. It is the share of automated outputs a person accepted, not the share of requests the automated service approved; the latter is a figure with no `measure`, recomputable from the case decisions' `outcome`.
 - **Override rate.** Among cases with a `final` action: the share whose final class differs from the automated class in being positive or negative.
 - **Baseline of a measure.** The same measure, computed over cases with `baseline_case: true`. The reference class stays the reference, and each `baseline` action's class takes the automated decision's place. Each `(reference, baseline)` pair is one unit. Here a baseline is always this clinician-to-clinician value of a measure. A comparison against validation results from before deployment is a different thing, stated as a figure with no `measure`.
 - **Floor.** The gated measure's `floor` where declared, else its baseline minus `margin`.
 - **Positively assessed case, for a gated measure:** for agreement, TP or TN; for sensitivity, TP, among reference-positive cases; for specificity, TN, among reference-negative cases; for alignment rate, aligned; for aligned sensitivity, TP or aligned FN; for aligned specificity, TN or aligned FP.
 - **Denominators for look-up volumes.** For sensitivity and aligned sensitivity, reference-positive eligible cases. For specificity and aligned specificity, reference-negative eligible cases. Otherwise, all eligible cases.
-- **Baseline scope.** A `baseline` figure covers the baseline cases selected by the figure's own `stage_run` and `lookup_volume`, or by its period where those are absent. A gate's floor is the `floor` figure for that measure with the same `report_id`, `function` and `stage_run`. Where there is none, the floor is the declared `floor`, else the baseline over the run's baseline cases in the delivery, minus `margin`. Where the run's baseline cases lie partly outside the delivery, the floor cannot be recomputed (`outside_delivery_period`). The evaluator may then use the stated floor, saying so in its finding.
+- **Baseline scope.** A `baseline` figure covers the baseline cases among the cases its own `stage_run` and `lookup_volume` select: the first `lookup_volume` cases of the measure's denominator in the run, in `stage_position` order. Where the figure carries no `lookup_volume`, it covers the baseline cases of its period. A gate's floor is the `floor` figure for that measure with the same `report_id`, `function` and `stage_run`. Where there is none, the floor is the declared `floor`, else the baseline over the run's baseline cases in the delivery, minus `margin`. Where the run's baseline cases lie partly outside the delivery, the floor cannot be recomputed (`outside_delivery_period`). The evaluator may then use the stated floor, saying so in its finding.
 - **Gate met** at volume *v*: among the first *v* cases of the measure's denominator in the run, in `stage_position` order, the count *k* of positively assessed cases is at least the evaluator's critical count for *v* and the floor.
 - **Stage gate** at volume *N*: the evaluator recomputes it, and never takes the component figures' stated values as given. It is true when every gated measure of the function meets its gate at the volume named by its component figure, and the substantial disagreements among the first *N* eligible cases do not exceed `substantial_limit`. Where a gated measure has no component figure, the evaluator uses the largest of the measure's `lookup_volumes` reached within the first *N* eligible cases. Where none is reached, the stage gate cannot be computed: the evaluator returns `could_not_evaluate` with `missing` `[{record_type: period_report, field: statistic, cause: field_absent}]`, citing the stage-gate figure. In a `sliding_window` run, "the first *v*" and "the first *N*" become "those decided within the figure's period".
 - **Drift and subgroups.** These need nothing new: drift is a measure computed per `model_version`, or between `version_change.effective_at` times; a subgroup is a measure over a breakdown by a declared input field, and a stated subgroup value is a `breakdown` item.
@@ -767,8 +767,9 @@ python3 validate.py --catalog path/to/catalog.json                # a catalog al
 
 `--evaluates` and `--catalog` may be given together.
 
-Any JSON Schema draft 2020-12 validator can check the schema rules. A schema's `pattern` is an ECMA-262 regular expression, as JSON Schema defines it: `$` matches only at the end of the string. A validator built on an engine whose `$` also matches before a final line break (Python's `re` is one) must compensate, or it accepts, for example, a date followed by a newline; `validate.py` applies every pattern with its ECMA-262 meaning. Every schema's `$id` is `https://phantombench.org/layout/0.6.0/schema/<file>`, and the schemas refer to each other by relative references: load every file in `schema/` together before validating. The rules marked **(rule)** above are checked by `validate.py` only. A record that fails its schema is reported and is not checked further; a malformed delivery is reported as a failure, not as an error in the script.
+Any JSON Schema draft 2020-12 validator can check the schema rules. A schema's `pattern` is an ECMA-262 regular expression, as JSON Schema defines it: `$` matches only at the end of the string. A validator built on an engine whose `$` also matches before a final line break (Python's `re` is one) must compensate, or it accepts, for example, a date followed by a newline; `validate.py` applies every pattern with its ECMA-262 meaning. Every schema's `$id` is `https://phantombench.org/layout/0.6.1/schema/<file>`, and the schemas refer to each other by relative references: load every file in `schema/` together before validating. The rules marked **(rule)** above are checked by `validate.py` only. A record that fails its schema is reported and is not checked further; a malformed delivery is reported as a failure, not as an error in the script.
 
 ## Changelog
 
+- 0.6.1: the title now names the kind of service; three definitions in "Measures a figure may name" are made exact. No delivery changes validity.
 - 0.6.0: the first public draft for comment.

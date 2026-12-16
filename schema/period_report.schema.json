@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.0/schema/period_report.schema.json",
-  "title": "Record layout 0.6.0: period report figure",
+  "$id": "https://phantombench.org/layout/0.6.1/schema/period_report.schema.json",
+  "title": "Record layout 0.6.1: period report figure",
   "description": "One figure the company stated in its report for a period, with the company's own definition of it.",
   "type": "object",
   "properties": {
