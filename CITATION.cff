@@ -6,9 +6,10 @@ version: "0.6.1"
 date-released: "2026-12-16"
 authors:
   - family-names: Saine
-    given-names: Stephen
+    given-names: "Stephen R."
     affiliation: "Any Biosignal, Inc."
     orcid: "https://orcid.org/0009-0006-9861-8336"
+doi: "10.5281/zenodo.25303699"
 url: "https://phantombench.org/layout/0.6.1/"
 repository-code: "https://github.com/phantombench/record-layout"
 license:
