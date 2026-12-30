@@ -2,15 +2,15 @@ cff-version: 1.2.0
 message: "If you use this layout, please cite it as below."
 title: "A common record layout for a period of a clinical AI service's records"
 type: dataset
-version: "0.6.1"
-date-released: "2026-12-16"
+version: "0.7.0"
+date-released: "2026-12-30"
 authors:
   - family-names: Saine
     given-names: "Stephen R."
     affiliation: "Any Biosignal, Inc."
     orcid: "https://orcid.org/0009-0006-9861-8336"
-doi: "10.5281/zenodo.25303699"
-url: "https://phantombench.org/layout/0.6.1/"
+doi: "10.5281/zenodo.25303698"
+url: "https://phantombench.org/layout/0.7.0/"
 repository-code: "https://github.com/phantombench/record-layout"
 license:
   - CC-BY-4.0

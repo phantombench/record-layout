@@ -8,6 +8,7 @@
     "sequence": 3,
     "reason": "Patient reported a reaction to an earlier prescription.",
     "opened_at": "2031-03-14T09:12:41Z",
+    "acknowledged_at": "2031-03-14T09:20:05Z",
     "resolved_at": "2031-03-14T10:55:00Z",
     "result": "Reviewed by a clinician; no prescription issued; follow-up call booked."
   }

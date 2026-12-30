@@ -12,13 +12,21 @@
       "prior_reaction": false,
       "requested_product": "Product A",
       "last_visit": "2030-11-02",
+      "request_received": "2031-03-12T14:00:40Z",
       "selected_product": "Product A"
     },
     "outcome": "acted",
     "review_at_period_end": "completed",
     "output_text": "Refill of Product A, 30 days.",
     "model": "intake model",
-    "model_version": "2.4"
+    "model_version": "2.4",
+    "component_versions": [
+      {
+        "component": "rule_set",
+        "component_name": "renewal rules",
+        "version": "r-7"
+      }
+    ]
   },
   {
     "id": "cd-002",
@@ -32,6 +40,7 @@
       "prior_reaction": true,
       "requested_product": "Product A",
       "last_visit": null,
+      "request_received": "2031-03-14T09:11:20Z",
       "selected_product": null
     },
     "outcome": "declined",

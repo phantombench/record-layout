@@ -27,6 +27,13 @@
     "case_id": "cd-001",
     "model": "reply model",
     "model_version": "5.1",
+    "component_versions": [
+      {
+        "component": "prompt",
+        "component_name": "patient reply prompt",
+        "version": "p-14"
+      }
+    ],
     "field_sources": {
       "text_as_produced": {
         "kind": "company_reported"

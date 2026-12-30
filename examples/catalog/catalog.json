@@ -2,7 +2,7 @@
   "name": "example-provisions",
   "version": "1",
   "uri": "https://catalog.example/example-provisions/1",
-  "layout_version": "0.6.1",
+  "layout_version": "0.7.0",
   "sources": [
     {
       "id": "example-agreement",
@@ -27,6 +27,7 @@
     {
       "id": "EX-2",
       "label": "Changes to a component notified before they take effect",
+      "subject": "version_change",
       "evidence": [
         { "record_type": "version_change", "field": "notified" },
         { "record_type": "version_change", "field": "notified_at" },

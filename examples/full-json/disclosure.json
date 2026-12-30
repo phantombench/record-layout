@@ -6,6 +6,7 @@
     "time_precision": "exact",
     "sequence": 0,
     "shown_at": "2031-03-12T14:00:00Z",
+    "acknowledged_at": "2031-03-12T14:00:20Z",
     "channel": "in_app",
     "shown_text": "You are messaging an automated assistant. A clinician reviews every prescription before it is issued."
   },

@@ -1,5 +1,5 @@
 {
-  "layout_version": "0.6.1",
+  "layout_version": "0.7.0",
   "delivery_id": "example-2031-03-a",
   "delivery_version": "1",
   "service_ref": "example-service",
@@ -143,6 +143,12 @@
       "type": "date",
       "role": "input",
       "description": "Date of the last in-person visit."
+    },
+    {
+      "name": "request_received",
+      "type": "datetime",
+      "role": "input",
+      "description": "When the service received the request the decision answers."
     },
     {
       "name": "selected_product",

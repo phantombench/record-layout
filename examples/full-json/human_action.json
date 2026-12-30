@@ -22,6 +22,7 @@
     "id": "ha-002",
     "message_id": "msg-002",
     "case_id": "cd-001",
+    "target": "message",
     "patient_ref": "pt-7f3a",
     "time_precision": "exact",
     "sequence": 4,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.1/schema/message.schema.json",
-  "title": "Record layout 0.6.1: message",
+  "$id": "https://phantombench.org/layout/0.7.0/schema/message.schema.json",
+  "title": "Record layout 0.7.0: message",
   "description": "One message to or from a patient, in either direction.",
   "type": "object",
   "properties": {
@@ -73,6 +73,9 @@
     "model_version": {
       "$ref": "common.schema.json#/$defs/label"
     },
+    "component_versions": {
+      "$ref": "common.schema.json#/$defs/component_versions"
+    },
     "source": {
       "$ref": "common.schema.json#/$defs/source"
     },
@@ -92,7 +95,22 @@
     "patient_ref",
     "direction"
   ],
-  "if": { "properties": { "direction": { "const": "inbound" } }, "required": [ "direction" ] },
-  "then": { "not": { "required": [ "text_as_produced" ] } },
+  "if": {
+    "properties": {
+      "direction": {
+        "const": "inbound"
+      }
+    },
+    "required": [
+      "direction"
+    ]
+  },
+  "then": {
+    "not": {
+      "required": [
+        "text_as_produced"
+      ]
+    }
+  },
   "additionalProperties": false
 }

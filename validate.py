@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check deliveries against record layout 0.6.1.
+"""Check deliveries against record layout 0.7.0.
 
 Usage, from this directory:
 
@@ -37,11 +37,13 @@ What it checks, per delivery:
            agreeing with the per-type statements; the manifest's declarations
            (clinical functions, disagreement and incident scales, gated
            measures, stage runs) and every label a record resolves against
-           them; one reference per case and one disagreement review per
-           reviewer per case; stage positions unique, and consecutive in a
-           full population; one stage-gate figure per report, function, run
-           and volume. For findings: categories and severities against the
-           declared vocabulary, `missing` and `sources_relied_on` naming real
+           them; one reference, one final action and one disagreement review
+           per reviewer per case; no repeated component version, and none
+           naming the record's own model; stage positions unique, and
+           consecutive in a full population; one stage-gate figure per
+           report, function, run and volume. For findings: categories and
+           severities against the declared vocabulary,
+           `missing` and `sources_relied_on` naming real
            fields, `evidence_total` and the subject role, and, when the
            evaluated delivery is given alongside, that it is the one the
            manifest names, that every evidence record and conversation
@@ -77,7 +79,7 @@ from referencing import Registry, Resource
 HERE = Path(__file__).resolve().parent
 # The layout version this validator checks; a catalog's layout_version
 # must be of the same minor version.
-LAYOUT_VERSION = "0.6.1"
+LAYOUT_VERSION = "0.7.0"
 
 # The largest CSV cell a reader must accept, in characters: 64 Mi. Python's
 # csv reader refuses a field over 131,072 characters by default, and a cell
@@ -95,16 +97,18 @@ TIME_FIELDS = {
     "case_decision": ["decided_at", "effective_at"],
     "human_action": ["acted_at"],
     "message": ["sent_at"],
-    "disclosure": ["shown_at"],
-    "escalation": ["opened_at", "resolved_at"],
+    "disclosure": ["shown_at", "acknowledged_at"],
+    "escalation": ["opened_at", "acknowledged_at", "resolved_at"],
     "version_change": ["effective_at", "notified_at"],
     "period_report": ["reported_at"],
     "incident": ["occurred_at", "identified_at", "notified_at"],
     "finding": [],
 }
 # The fields a record's first time is read from, in order (`sequence` is
-# checked against it). An incident's notice is not its first time.
-FIRST_TIME_FIELDS = {**TIME_FIELDS, "incident": ["occurred_at", "identified_at"]}
+# checked against it). An incident's notice is not its first time, nor is an
+# acknowledgment a disclosure's or an escalation's.
+FIRST_TIME_FIELDS = {**TIME_FIELDS, "incident": ["occurred_at", "identified_at"],
+                     "disclosure": ["shown_at"], "escalation": ["opened_at", "resolved_at"]}
 # (record type, field) -> record type the field points at
 LINKS = {
     ("human_action", "case_id"): "case_decision",
@@ -190,6 +194,8 @@ def load_schemas():
 
 
 RAW, VALIDATORS = load_schemas()
+# A declared `datetime` field's value has the form of the layout's own date-times.
+DATETIME_RE = ecma_pattern(RAW["common"]["$defs"]["datetime"]["pattern"])
 # The pattern a record file's name must match (the manifest's).
 FILE_PATTERN = RAW["manifest"]["properties"]["record_types"]["additionalProperties"]["properties"]["file"]["pattern"]
 
@@ -340,6 +346,8 @@ def instant(text):
     if not isinstance(text, str) or DATE_RE.match(text):
         return None
     try:
+        # Python 3.9 and 3.10 read a fraction of three or six digits only.
+        text = re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], text)
         return datetime.datetime.fromisoformat(text.replace("Z", "+00:00").replace(":60", ":59"))
     except ValueError:
         return None
@@ -354,6 +362,8 @@ def check_value_kind(kind, value, allowed):
         return isinstance(value, bool)
     if kind == "date":
         return isinstance(value, str) and bool(DATE_RE.match(value)) and real_date(value)
+    if kind == "datetime":
+        return isinstance(value, str) and bool(DATETIME_RE.search(value)) and real_date(value)
     if kind == "text":
         return isinstance(value, str) and (allowed is None or value in allowed)
     return False
@@ -644,7 +654,8 @@ def check_changes(where, rec, dictionary):
             value = change[side]
             # `text` is a declared case field only on an action with a
             # case_id whose dictionary declares it; otherwise the message's.
-            if field == "text" and ("case_id" not in rec or field not in dictionary):
+            if field == "text" and ("case_id" not in rec or field not in dictionary
+                                    or ("message_id" in rec and rec.get("target") == "message")):
                 ok = value is None or isinstance(value, str)
                 kind = "text"
             else:
@@ -803,10 +814,11 @@ def check_cases(valid, declared, decl):
     class of the function of the case acted on, when that case is delivered;
     stage positions unique per run and function, and, in a full population,
     consecutive (from 1 when the run started within the period); one
-    stage-gate figure per report, function, run and look-up volume."""
+    stage-gate figure per report, function, run and look-up volume; one final
+    action per case."""
     errors = []
     cases = {rec["id"]: rec for _, rec in valid.get("case_decision", [])}
-    references, reviews = {}, set()
+    references, reviews, finals = {}, set(), set()
     for i, rec in valid.get("human_action", []):
         where = f"human_action[{i}]"
         case = rec.get("case_id")
@@ -814,6 +826,10 @@ def check_cases(valid, declared, decl):
             if case in references:
                 errors.append(f"{where}: a second reference action on case {case!r}")
             references[case] = i
+        if rec.get("assessment") == "final":
+            if case in finals:
+                errors.append(f"{where}: a second final action on case {case!r}")
+            finals.add(case)
         if rec.get("assessment") == "disagreement_review" and "actor_ref" in rec:
             key = (case, rec["actor_ref"])
             if key in reviews:
@@ -926,6 +942,15 @@ def check_delivery(manifest, records, evaluated=None, catalog=None):
             if rec["id"] in seen:
                 errors.append(f"{where}: id {rec['id']!r} is not unique within {rtype}")
             seen.add(rec["id"])
+
+            named = set()
+            for j, item in enumerate(rec.get("component_versions", [])):
+                key = (item["component"], item.get("component_name"))
+                if key in named:
+                    errors.append(f"{where}: component_versions[{j}] repeats component {key[0]!r}, name {key[1]!r}")
+                named.add(key)
+                if item["component"] == "model" and "model" in rec and item.get("component_name") == rec["model"]:
+                    errors.append(f"{where}: component_versions[{j}] names the record's own model {rec['model']!r}")
 
             precision = rec.get("time_precision")
             for tf in TIME_FIELDS[rtype]:
@@ -1146,7 +1171,7 @@ DELIVERY_NEGATIVE_CASES = {
     "case field named text changed to a value not of its type": (lambda m, r: (
         declare_text_field(m, r), r["human_action"][0]["changes"].append({"field": "text", "after": "seven"})), ('human_action[0]: changes[1].after is not a valid number',)),
     "message text on an action on a case and a message, with a case field named text declared": (lambda m, r: (
-        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001")), ('human_action[1]: changes[0].before is not a valid number',)),
+        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001"), r["human_action"][1].pop("target")), ('human_action[1]: changes[0].before is not a valid number',)),
     "case decision placed by its later time, out of order": (lambda m, r: r["case_decision"][0].pop("decided_at"), ("human_action[0]: sequence 3 comes after case_decision[0]'s 2",)),
     # 0.4.0: the schemas
     "layout version 0.3.0": (lambda m, r: m.update(layout_version="0.3.0"), ("manifest: '0.3.0' does not match",)),
@@ -1250,7 +1275,7 @@ DELIVERY_NEGATIVE_CASES = {
     "an id ending in a newline": (lambda m, r: r["message"][0].update(id="msg-001\n"), ("message[0]: 'msg-001\\n' does not match", "at /id")),
     "an id with a tab in it": (lambda m, r: r["message"][0].update(id="msg\t001"), ("message[0]: 'msg\\t001' does not match", "at /id")),
     "a manifest id ending in a newline": (lambda m, r: m.update(delivery_id="example-2031-03-a\n"), ("manifest: 'example-2031-03-a\\n' does not match", "at /delivery_id")),
-    "a layout version ending in a newline": (lambda m, r: m.update(layout_version="0.6.0\n"), ("manifest: '0.6.0\\n' does not match", "at /layout_version")),
+    "a layout version ending in a newline": (lambda m, r: m.update(layout_version="0.7.0\n"), ("manifest: '0.7.0\\n' does not match", "at /layout_version")),
     "a file name ending in a newline": (lambda m, r: m["record_types"]["message"].update(file="message.json\n"), ("manifest: 'message.json\\n' does not match", "at /record_types/message/file")),
     "a declared field name ending in a newline": (lambda m, r: m["field_dictionary"][0].update(name=m["field_dictionary"][0]["name"] + "\n"), ("manifest:", "does not match", "at /field_dictionary/0/name")),
     "a field source key ending in a newline": (lambda m, r: r["message"][1].update(field_sources={"sent_at\n": {"kind": "company_reported"}}), ("message[1]: 'sent_at\\n' does not match", "at /field_sources")),
@@ -1267,6 +1292,41 @@ DELIVERY_NEGATIVE_CASES = {
     "incident kind delayed_care_advised, not care_delay_advised": (lambda m, r: r["incident"][0].update(kind="delayed_care_advised"), ("incident[0]: 'delayed_care_advised' is not one of",)),
     "incident kind fabricated_fact, not fabricated_patient_fact": (lambda m, r: r["incident"][0].update(kind="fabricated_fact"), ("incident[0]: 'fabricated_fact' is not one of",)),
     "incident kind security_breach, not security_incident": (lambda m, r: r["incident"][0].update(kind="security_breach"), ("incident[0]: 'security_breach' is not one of",)),
+    # 0.7.0
+    "a second final action on one case, by another person": (lambda m, r: add(m, r, "human_action", dict(by_id(r, "human_action", "fa-01"), id="fa-01b", actor_ref="clin-zz")), ("a second final action on case 'c01'",)),
+    "a replaced final kept with no assessment, stating its class": (lambda m, r: add(m, r, "human_action", {k: v for k, v in dict(by_id(r, "human_action", "fa-01"), id="fa-01b").items() if k != "assessment"}), ("should not be valid under {'required': ['decision_class']}",)),
+    "two unnamed component versions of one component": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "prompt", "version": "1"}, {"component": "prompt", "version": "2"}]), ("case_decision[0]: component_versions[1] repeats component 'prompt', name None",)),
+    "seventeen component versions": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "other", "component_name": f"c{i}", "version": "1"} for i in range(17)]), ("case_decision[0]:", "is too long")),
+    "a message sent before the record ahead of it, its time with two fraction digits": (lambda m, r: by_id(r, "message", "msg-002").update(sent_at="2031-03-01T00:00:00.25Z"), ("message[1]: sequence 5 comes after",)),
+    "a message sent before the record ahead of it, its time with seven fraction digits": (lambda m, r: by_id(r, "message", "msg-002").update(sent_at="2031-03-01T00:00:00.1234567Z"), ("message[1]: sequence 5 comes after",)),
+    "a component version with a field outside the layout": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "prompt", "version": "1", "hash": "x"}]), ("case_decision[0]:", "Additional properties are not allowed")),
+    "a message sent before the record ahead of it, its time with one fraction digit": (lambda m, r: by_id(r, "message", "msg-002").update(sent_at="2031-03-01T00:00:00.5Z"), ("message[1]: sequence 5 comes after",)),
+    "a second final action on one case": (lambda m, r: add(m, r, "human_action", dict(by_id(r, "human_action", "fa-01"), id="fa-01b", decision_class="no_refer")), ("a second final action on case 'c01'",)),
+    "a declared date-time field holding a date": (lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-03-12"), ("case_decision[0]: field 'request_received' is not a valid datetime",)),
+    "a declared date-time field with no offset": (lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-03-12T14:00:40"), ("case_decision[0]: field 'request_received' is not a valid datetime",)),
+    "a declared date-time field on a day that does not exist": (lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-02-30T14:00:40Z"), ("case_decision[0]: field 'request_received' is not a valid datetime",)),
+    "a declared date-time field ending in a newline": (lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-03-12T14:00:40Z\n"), ("case_decision[0]: field 'request_received' is not a valid datetime",)),
+    "a declared date field holding a date-time": (lambda m, r: r["case_decision"][0]["fields"].update(last_visit="2030-11-02T00:00:00Z"), ("case_decision[0]: field 'last_visit' is not a valid date",)),
+    "a change to a declared date-time field that is not a date-time": (lambda m, r: by_id(r, "human_action", "ha-001")["changes"].append({"field": "request_received", "after": "noon"}), ("changes[1].after is not a valid datetime",)),
+    "a declared field of a type outside the list": (lambda m, r: m["field_dictionary"][0].update(type="timestamp"), ("manifest: 'timestamp' is not one of",)),
+    "a disclosure acknowledged at something that is not a time": (lambda m, r: r["disclosure"][0].update(acknowledged_at="soon"), ("disclosure[0]:", "at /acknowledged_at")),
+    "a disclosure acknowledged on a date, with time_precision exact": (lambda m, r: r["disclosure"][0].update(acknowledged_at="2031-03-12"), ("disclosure[0]: acknowledged_at is a date with time_precision exact",)),
+    "an escalation acknowledged on a date, with time_precision exact": (lambda m, r: r["escalation"][0].update(acknowledged_at="2031-03-14"), ("escalation[0]: acknowledged_at is a date with time_precision exact",)),
+    "an incident identified by a party outside the list": (lambda m, r: r["incident"][0].update(identified_by="regulator"), ("incident[0]: 'regulator' is not one of",)),
+    "a number as a message's text on an action about the message, with a case field named text declared": (lambda m, r: (
+        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001"), r["human_action"][1]["changes"][0].update(after=3)), ('human_action[1]: changes[0].after is not a valid text',)),
+    "a component version with no version": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "prompt"}]), ("case_decision[0]: 'version' is a required property",)),
+    "a component version of a kind outside the list": (lambda m, r: r["message"][0].update(component_versions=[{"component": "settings", "version": "3"}]), ("message[0]: 'settings' is not one of",)),
+    "an empty list of component versions": (lambda m, r: r["case_decision"][0].update(component_versions=[]), ("case_decision[0]:", "at /component_versions")),
+    "an incident that reached the patient, as text": (lambda m, r: r["incident"][0].update(reached_patient="no"), ("incident[0]: 'no' is not of type 'boolean'",)),
+    "an incident whose harm is outside the list": (lambda m, r: r["incident"][0].update(harm="minor"), ("incident[0]: 'minor' is not one of",)),
+    "a further model with no name": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "model", "version": "1"}]), ("case_decision[0]: 'component_name' is a required property",)),
+    "two component versions for one component and name": (lambda m, r: r["message"][0].update(component_versions=[{"component": "prompt", "component_name": "reply", "version": "1"}, {"component": "prompt", "component_name": "reply", "version": "2"}]), ("message[0]: component_versions[1] repeats component 'prompt', name 'reply'",)),
+    "a component version naming the record's own model": (lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "model", "component_name": r["case_decision"][0]["model"], "version": "9"}]), ("case_decision[0]: component_versions[0] names the record's own model",)),
+    "a human action whose target is outside the list": (lambda m, r: by_id(r, "human_action", "ha-002").update(target="both"), ("'both' is not one of",)),
+    "a human action about a case it does not link": (lambda m, r: (by_id(r, "human_action", "ha-002").pop("case_id"), by_id(r, "human_action", "ha-002").update(target="case")), ("'case_id' is a required property",)),
+    "a human action about a message it does not link": (lambda m, r: by_id(r, "human_action", "ha-001").update(target="message"), ("'message_id' is a required property",)),
+    "an assessment given on an action about a message": (lambda m, r: next(a for a in r["human_action"] if "assessment" in a).update(message_id="msg-002", target="message"), ("human_action[", "should not be valid under")),
 }
 
 DELIVERY_POSITIVE_CASES = {
@@ -1290,8 +1350,10 @@ DELIVERY_POSITIVE_CASES = {
     "a message's text changed on an action on a message only, with a case field named text declared": lambda m, r: (
         declare_text_field(m, r)),
     "a case field named text, changed on an action on both a case and a message": lambda m, r: (
-        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001"),
+        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001", target="case"),
         r["human_action"][1]["changes"][0].update(before=2, after=3)),
+    "a message's text changed on an action on both, about the message, with a case field named text declared": lambda m, r: (
+        declare_text_field(m, r), r["human_action"][1].update(case_id="cd-001")),
     "a case decision whose first time is a date is not ordered by a later exact time": lambda m, r: (
         r["case_decision"][0].pop("time_precision"), r["case_decision"][0].update(decided_at="2031-03-12")),
     # 0.4.0
@@ -1340,12 +1402,39 @@ DELIVERY_POSITIVE_CASES = {
     # 0.5.2: a value nested deeper than Python's recursion limit is checked
     "extensions nested 2,000 deep": lambda m, r: r["message"][0].update(extensions={"deep": nested(2000)}),
     # 0.6.0
-    "a delivery of layout 0.6.3": lambda m, r: m.update(layout_version="0.6.3"),
+    "a delivery of layout 0.7.3": lambda m, r: m.update(layout_version="0.7.3"),
     "an incident of kind patient_harm": lambda m, r: r["incident"][0].update(kind="patient_harm"),
     "an incident of kind diagnostic_error": lambda m, r: r["incident"][0].update(kind="diagnostic_error"),
     "an incident of kind care_delay_advised": lambda m, r: r["incident"][0].update(kind="care_delay_advised"),
     "an incident of kind fabricated_patient_fact": lambda m, r: r["incident"][0].update(kind="fabricated_patient_fact"),
     "an incident of kind security_incident": lambda m, r: [r["incident"][0].update(kind="security_incident")] + [r["incident"][0].pop(k) for k in ("case_id", "patient_ref", "function")],
+    # 0.7.0
+    "a replaced final kept as other, stating its class": lambda m, r: add(m, r, "human_action", dict(by_id(r, "human_action", "fa-01"), id="fa-01b", assessment="other", decision_class="no_refer")),
+    "an escalation acknowledged before the record ahead of it, with no opened_at: acknowledged_at is not its first time": lambda m, r: (by_id(r, "escalation", "es-001").pop("opened_at"), by_id(r, "escalation", "es-001").update(acknowledged_at="2031-03-14T09:00:00Z")),
+    "sixteen component versions": lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "other", "component_name": f"c{i}", "version": "1"} for i in range(16)]),
+    "an incident with suspected harm": lambda m, r: r["incident"][0].update(harm="suspected"),
+    "an incident with confirmed harm": lambda m, r: r["incident"][0].update(harm="confirmed"),
+    "a declared date-time field with an offset other than Z": lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-03-12T16:00:40+02:00"),
+    "a declared date-time field with a fraction of a second": lambda m, r: r["case_decision"][0]["fields"].update(request_received="2031-03-12T14:00:40.5Z"),
+    "a declared date-time field known to be missing": lambda m, r: r["case_decision"][0]["fields"].update(request_received=None),
+    "a declared date-time field on a record whose times are dates": lambda m, r: [r["case_decision"][-1].update(time_precision="date", fields={"request_received": "2031-03-12T14:00:40Z"})] + [r["case_decision"][-1].pop(k, None) for k in ("decided_at", "effective_at", "sequence")],
+    "a change to a declared date-time field": lambda m, r: by_id(r, "human_action", "ha-001")["changes"].append({"field": "request_received", "before": "2031-03-12T14:00:40Z", "after": "2031-03-12T14:00:10Z"}),
+    "a near miss that reached the patient": lambda m, r: r["incident"][0].update(reached_patient=True, harm="none"),
+    "a component other than a model, named as the record's own model is": lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "other", "component_name": r["case_decision"][0]["model"], "version": "1"}]),
+    "a disclosure with no shown_at, acknowledged after the message that follows it: acknowledged_at is not its first time": lambda m, r: (by_id(r, "disclosure", "ds-001").pop("shown_at"), by_id(r, "disclosure", "ds-001").update(acknowledged_at="2031-03-12T14:00:45Z")),
+    "an incident identified by the patient": lambda m, r: r["incident"][0].update(identified_by="patient"),
+    "an incident identified by an evaluator": lambda m, r: r["incident"][0].update(identified_by="evaluator"),
+    "a further model among the component versions": lambda m, r: r["case_decision"][0].update(component_versions=[{"component": "model", "component_name": "triage model", "version": "1"}]),
+    "a near miss": lambda m, r: r["incident"][0].update(reached_patient=False),
+    "two component versions on a message": lambda m, r: r["message"][0].update(component_versions=[{"component": "prompt", "version": "p-14"}, {"component": "rule_set", "component_name": "reply rules", "version": "2"}]),
+    "a disclosure with no acknowledgment": lambda m, r: r["disclosure"][0].pop("acknowledged_at"),
+    "a disclosure with an acknowledgment and no time shown": lambda m, r: r["disclosure"][0].pop("shown_at"),
+    "an escalation acknowledged and still open": lambda m, r: [r["escalation"][0].pop(k) for k in ("resolved_at", "result")],
+    "an incident identified by the service": lambda m, r: r["incident"][0].update(identified_by="service"),
+    "an incident identified by another party": lambda m, r: r["incident"][0].update(identified_by="other"),
+    "a human action about the case, on an action linking both": lambda m, r: by_id(r, "human_action", "ha-002").update(target="case"),
+    "a human action linking both that does not say which it is about": lambda m, r: by_id(r, "human_action", "ha-002").pop("target"),
+    "an assessment on an action that says it is about the case": lambda m, r: next(a for a in r["human_action"] if "assessment" in a).update(target="case"),
 }
 
 FINDING_NEGATIVE_CASES = {
@@ -1647,8 +1736,8 @@ FINDING_CASES_AGAINST_CHANGED_DELIVERY = {
 # A catalog checked alone: name -> (change to it, the substrings one error
 # must hold).
 CATALOG_NEGATIVE_CASES = {
-    "catalog of an earlier minor version": (lambda c: c.update(layout_version="0.5.2"), ("catalog: '0.5.2' does not match",)),
-    "catalog of a later minor version": (lambda c: c.update(layout_version="0.7.0"), ("catalog: '0.7.0' does not match",)),
+    "catalog of an earlier minor version": (lambda c: c.update(layout_version="0.6.1"), ("catalog: '0.6.1' does not match",)),
+    "catalog of a later minor version": (lambda c: c.update(layout_version="0.8.0"), ("catalog: '0.8.0' does not match",)),
     "catalog without entries": (lambda c: c.pop("entries"), ("catalog: 'entries' is a required property",)),
     "catalog entry id named twice": (lambda c: c["entries"][1].update(id="EX-1"), ("catalog: entries[1]: id 'EX-1' is named twice",)),
     "catalog entry without a label": (lambda c: c["entries"][0].pop("label"), ("catalog: 'label' is a required property at /entries/0",)),
@@ -1661,10 +1750,18 @@ CATALOG_NEGATIVE_CASES = {
     "catalog source uri named twice": (lambda c: c["sources"][1].update(uri="https://catalog.example/documents/example-agreement"), ("catalog: catalog source uri 'https://catalog.example/documents/example-agreement' is named twice",)),
     "catalog field the layout does not define": (lambda c: c.update(owner="x"), ("catalog:", "'owner' was unexpected")),
     "catalog name that is not a slug": (lambda c: c.update(name="Example_Provisions"), ("catalog: 'Example_Provisions' does not match", "at /name")),
+    # 0.7.0
+    "catalog entry whose subject is a finding": (lambda c: c["entries"][0].update(subject="finding"), ("catalog: 'finding' is not one of", "at /entries/0/subject")),
+    "catalog entry whose subject is a field": (lambda c: c["entries"][0].update(subject="message.sent_at"), ("catalog: 'message.sent_at' is not one of", "at /entries/0/subject")),
 }
 
 # Findings checked with a changed catalog: name -> (change to the
 # findings, change to the catalog, the substrings one error must hold).
+CATALOG_POSITIVE_CASES = {
+    "catalog entry whose subject is an incident": lambda c: c["entries"][0].update(subject="incident"),
+    "catalog entry with no subject": lambda c: [e.pop("subject", None) for e in c["entries"]],
+}
+
 CITATION_NEGATIVE_CASES = {
     "a finding citing an id the catalog does not have": (
         lambda m, r: r["finding"][3]["catalog_ids"].append("EX-9"), lambda c: None,
@@ -1696,6 +1793,17 @@ def catalog_cases(catalog, fm, fr, manifest, records):
             ok = False
             continue
         ok &= report_refused(name, errs, expected)
+    for name, change in CATALOG_POSITIVE_CASES.items():
+        c = copy.deepcopy(catalog)
+        change(c)
+        try:
+            errs = check_catalog(c)
+        except Exception as exc:  # a traceback is itself a failure of the validator
+            print(f"CRASHED  {name}: {type(exc).__name__}: {exc}")
+            ok = False
+            continue
+        ok &= not errs
+        print(f"{'ACCEPTED' if not errs else 'REFUSED (wrong)'}  {name}" + (f": {errs[0]}" if errs else ""))
     for name, (change_findings, change_catalog, expected) in CITATION_NEGATIVE_CASES.items():
         m, r, c = copy.deepcopy(fm), copy.deepcopy(fr), copy.deepcopy(catalog)
         change_findings(m, r)

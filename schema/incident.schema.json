@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://phantombench.org/layout/0.6.1/schema/incident.schema.json",
-  "title": "Record layout 0.6.1: incident",
-  "description": "One harmful incident, or suspected harmful incident, recorded in the period: its kind, what it concerns, its severity, when it happened, was identified and was notified, and where its investigation stood at the end of the period.",
+  "$id": "https://phantombench.org/layout/0.7.0/schema/incident.schema.json",
+  "title": "Record layout 0.7.0: incident",
+  "description": "One harmful incident, suspected harmful incident or near miss, recorded in the period: its kind, what it concerns, its severity, whether it reached the patient and whether a patient was harmed, when it happened, was identified and was notified, who identified it, and where its investigation stood at the end of the period.",
   "type": "object",
   "properties": {
     "id": {
@@ -54,6 +54,27 @@
     },
     "identified_at": {
       "$ref": "common.schema.json#/$defs/when"
+    },
+    "identified_by": {
+      "type": "string",
+      "enum": [
+        "service",
+        "clinician",
+        "patient",
+        "evaluator",
+        "other"
+      ]
+    },
+    "reached_patient": {
+      "type": "boolean"
+    },
+    "harm": {
+      "type": "string",
+      "enum": [
+        "none",
+        "suspected",
+        "confirmed"
+      ]
     },
     "notified_at": {
       "$ref": "common.schema.json#/$defs/when"
