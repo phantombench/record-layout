@@ -9,7 +9,7 @@ authors:
     given-names: "Stephen R."
     affiliation: "Any Biosignal, Inc."
     orcid: "https://orcid.org/0009-0006-9861-8336"
-doi: "10.5281/zenodo.25303698"
+doi: "10.5281/zenodo.25817245"
 url: "https://phantombench.org/layout/0.7.0/"
 repository-code: "https://github.com/phantombench/record-layout"
 license:
